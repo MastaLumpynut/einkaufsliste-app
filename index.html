@@ -56,7 +56,18 @@ const $=id=>document.getElementById(id);
 const ok=u=>/^https:\/\/script\.google\.com\/macros\/(a\/[^/]+\/)?s\/[A-Za-z0-9_-]+\/(exec|dev)$/.test(u);
 const get=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
 const set=u=>{try{localStorage.setItem(KEY,u)}catch(e){}};
-function showApp(u){$('setup').hidden=true;const f=$('app');if(f.src!==u)f.src=u;f.hidden=false}
+const API='einkauf.api'; // Link, dessen Skript die Daten-Schnittstelle (Version 4) schon hat
+function frame(u){const f=$('app');if(f.src!==u)f.src=u;f.hidden=false}
+function showApp(u){
+ $('setup').hidden=true;
+ let known='';try{known=localStorage.getItem(API)||''}catch(e){}
+ if(known===u){location.replace('app.html');return}
+ // Neues Skript? Dann die eigenständige App öffnen, sonst wie bisher die Google-Seite anzeigen
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ fetch(u,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getState',arg:''}),signal:c.signal})
+  .then(r=>r.json()).then(r=>{if(!r||!r.rev)throw 0;try{localStorage.setItem(API,u)}catch(e){}location.replace('app.html')})
+  .catch(()=>frame(u)).finally(()=>clearTimeout(t));
+}
 function showSetup(){$('app').hidden=true;$('setup').hidden=false;$('url').value=get();$('cancel').hidden=!get();$('url').focus()}
 function route(){
  // Link kann auch über #liste=<url> mitgegeben werden (z. B. beim Weitergeben an Mitbenutzer)
