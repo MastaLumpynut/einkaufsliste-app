@@ -118,6 +118,27 @@ li.it .notiz{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
 #emptyTrash{margin-bottom:8px}
 .pan button.pn{border:0;background:none;color:var(--ink);text-align:start;font-size:16px;padding:0;min-height:44px}
 .toast{width:max-content}
+.route{background:var(--lemon);color:var(--lemonInk);border-radius:12px;padding:12px 14px;margin-top:12px}
+.route p{margin:0 0 10px}
+.route div{display:flex;gap:8px;flex-wrap:wrap}
+body.shop .route,body.shop #bakBtn{display:none}
+.rt{list-style:none;margin:0 0 16px;padding:0;counter-reset:r}
+.rt li{counter-increment:r;padding:9px 10px;border-bottom:1px solid var(--line)}
+.rt li::before{content:counter(r) '. ';color:var(--mute)}
+.rt li.mv{background:var(--lemon);color:var(--lemonInk);font-weight:600;border-radius:8px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.wk b{text-align:center}
+.day{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:52px 1fr;gap:4px 8px;align-items:start}
+.day.past{opacity:.55}
+.day.today .dn{color:var(--g);font-weight:800}
+:root[data-theme=dark] .day.today .dn{color:inherit}
+.dn{padding-top:9px;font-weight:600;line-height:1.25}
+.dn small{display:block;font-weight:400;color:var(--mute)}
+.meal{display:flex;align-items:center;min-height:44px}
+.meal span{flex:1;min-width:0;overflow-wrap:anywhere}
+.meal small{display:block;color:var(--mute);font-size:13px}
+.meal button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;padding:0;flex:none}
+.day select,.day input{width:100%;min-height:42px;border:1px dashed var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
 .topbar{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
 .pan h4{margin:16px 0 2px;font-size:16px}
 .pan ul{list-style:none;margin:0;padding:0}
@@ -230,7 +251,8 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
 <main class="wrap">
  <div class="note" id="note"></div>
  <div class="full" id="full" role="alert" hidden></div>
- <div class="topbar"><button type="button" class="ghost2" id="importBtn">Importieren</button><button type="button" class="ghost2" id="pantryBtn" hidden>Vorrat</button></div>
+ <div class="topbar"><button type="button" class="ghost2" id="importBtn">Importieren</button><button type="button" class="ghost2" id="pantryBtn" hidden>Vorrat</button><button type="button" class="ghost2" id="planBtn" hidden>Wochenplan</button></div>
+ <div class="route" id="route" hidden></div>
  <div id="list"></div>
  <div class="foot" id="foot" hidden>
   <button class="btn" id="shareBtn" type="button">Als Text teilen</button>
@@ -238,6 +260,7 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
   <button class="btn" id="clearDone" type="button">Erledigte entfernen</button>
   <button class="btn warn" id="clearAll" type="button">Liste leeren</button>
  </div>
+ <button type="button" class="ghost2" id="bakBtn" style="margin-top:28px" hidden>Sicherung</button>
  <section class="trash" id="trash" hidden aria-label="Papierkorb"></section>
  <p class="setuplink"><a href="./#einrichten">Link zur Liste ändern</a></p>
 </main>
@@ -259,6 +282,37 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
  </div>
 </div>
 
+<div class="scrim" id="planScrim" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+  <h3 id="planTitle">Wochenplan</h3>
+  <p id="planHelp"></p>
+  <div class="wk"><button class="btn" type="button" data-wk="-1" aria-label="Woche zurück">‹</button><b id="wkName" aria-live="polite"></b><button class="btn" type="button" data-wk="1" aria-label="Woche vor">›</button></div>
+  <div id="days"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-close>Schließen</button><button class="btn pri" type="button" id="planGo">Zutaten auf die Liste</button></div>
+ </div>
+</div>
+<div class="scrim" id="routeScrim" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="routeTitle">
+  <h3 id="routeTitle">Neuer Laufweg</h3>
+  <p>So hast du zuletzt abgehakt. Verschobene Abteilungen sind hervorgehoben. Der Laufweg gilt für alle, die diese Liste nutzen.</p>
+  <ol class="rt" id="routeRows"></ol>
+  <div class="row"><button class="btn" type="button" data-close>Später</button><button class="btn pri" type="button" id="routeGo">Übernehmen</button></div>
+ </div>
+</div>
+<div class="scrim" id="bakScrim" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bakTitle">
+  <h3 id="bakTitle">Sicherung</h3>
+  <p>Die Datei enthält alle Listen, Artikel, Vorlagen, den Wochenplan, den Vorrat, den Papierkorb, die Läden und gemerkte Kategorien. Der Link zur Liste steht nicht darin.</p>
+  <p id="bakLast"></p>
+  <button class="btn pri" type="button" id="bakSave" style="width:100%">Sicherung speichern</button>
+  <h4 style="margin:22px 0 6px">Sicherung einlesen</h4>
+  <label class="sr" for="bakFile">Sicherungsdatei auswählen</label>
+  <input type="file" id="bakFile" accept=".json,.txt,application/json,text/plain" style="max-width:100%;min-height:44px">
+  <p id="bakInfo" role="status" style="margin-top:10px"></p>
+  <div id="bakAct" style="display:none;gap:8px"><button class="btn" type="button" id="bakAdd">Nur Fehlendes ergänzen</button><button class="btn warn" type="button" id="bakRepl">Alles durch die Sicherung ersetzen</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-close>Schließen</button></div>
+ </div>
+</div>
 <div class="scrim" id="panScrim" hidden>
  <div class="sheet pan" role="dialog" aria-modal="true" aria-labelledby="panTitle">
   <h3 id="panTitle">Vorrat</h3>
@@ -535,7 +589,7 @@ function flush(){
  LS.set('el.queue',queue);
  if(busy||!queue.length)return;
  if(!GAS&&!API){for(const o of queue)applyOp(server,o);queue=[];LS.set('el.server',server);LS.set('el.queue',queue);view();return}
- busy=true;const batch=queue.slice(0,40);
+ busy=true;const batch=queue.slice(0,100);
  call('apply',batch).then(r=>{
   queue=queue.slice(batch.length);LS.set('el.queue',queue);setServer(r);busy=false;online();view();flush();
  }).catch(()=>{busy=false;offline();clearTimeout(retryT);retryT=setTimeout(()=>{retryT=0;flush()},Math.min(30000,3000*failCount))});
@@ -566,6 +620,7 @@ const dropItem=id=>send({t:'delItem',id});
    Ein gelöschter Artikel bekommt im Listen-Feld „papierkorb~<alte Liste>~<Zeitpunkt>“.
    Damit taucht er in keiner Liste mehr auf, bleibt aber gespeichert. Nach 30 Tagen wird er endgültig gelöscht. */
 const isTpl=id=>String(id).startsWith('vorlage~'); // Vorlagen: gespeichert wie eine Liste, ohne Reiter
+const PLAN='plan~',isPlan=i=>String(i.list||'').startsWith(PLAN); // Wochenplan: Listen-Feld „plan~<Datum>[~<Vorlage>]“, erledigt = Zutaten schon übernommen
 const PAN='vorrat~',isPan=i=>String(i.list||'').startsWith(PAN); // Vorrat: Listen-Feld „vorrat~<Mindestmenge>“, Menge = Bestand
 const TRASH='papierkorb~',TRASH_DAYS=30;
 const isTrash=i=>String(i.list||'').startsWith(TRASH);
@@ -599,6 +654,8 @@ function purgeTrash(){
  const old=Date.now()-TRASH_DAYS*864e5;
  for(const t of state.trash)if(t.at<old)dropItem(t.id);
  for(const l of state.delLists)if(l.at<old)dropList(l.id);
+ const lim=isoDay(new Date(Date.now()-60*864e5)); // alte Wochenpläne aufräumen
+ for(const e of planAll())if(e.day<lim)dropItem(e.id);
 }
 const putStore=s=>send({t:'putStore',id:s.id,data:{name:s.name,order:s.order}});
 const dropStore=id=>send({t:'delStore',id});
@@ -670,7 +727,7 @@ function render(){
  $('foot').hidden=!total;
  $('clearDone').disabled=!done;
 
- renderTrash();renderPantry(done);renderFull();
+ renderTrash();renderPantry(done);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
  if(!total){
   $('list').innerHTML=state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe oben einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`;
   return;
@@ -931,7 +988,7 @@ $('list').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.closest('li').dataset.id,it=state.items[id];if(!it)return;
  const a=b.dataset.act;
- if(a==='toggle')patchItem(id,{done:!it.done});
+ if(a==='toggle'){noteTick(id,it,!it.done);patchItem(id,{done:!it.done})}
  else if(a==='del')removeMany([id],`${it.name} gelöscht`);
  else if(a==='cat')openCat(id);
  else if(a==='plus'||a==='minus'){
@@ -992,6 +1049,183 @@ $('catPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
 let edit=null,lastFocus=null;
 function openSheet(id){lastFocus=document.activeElement;$(id).hidden=false;const f=$(id).querySelector('input,button');f&&f.focus()}
 function closeSheet(id){$(id).hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+/* ---------- Wochenplan ---------- */
+function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const planAll=()=>Object.entries(state.allItems).filter(([,i])=>isPlan(i)).map(([id,i])=>{const r=String(i.list).slice(PLAN.length);return {id,name:i.name,done:!!i.done,ts:i.ts||0,day:r.slice(0,10),tpl:r.slice(11)}}).sort((a,b)=>a.ts-b.ts);
+const tpls=()=>state.lists.filter(l=>isTpl(l.id)).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+// Vorlage zum Eintrag; wurde sie neu gespeichert, über den Namen finden
+const planTpl=e=>e.tpl?state.lists.find(l=>l.id===e.tpl)||tpls().find(l=>norm(l.name)===norm(e.name)):null;
+const tplRows=id=>Object.values(state.allItems).filter(i=>i.list===id).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(i=>({name:i.name,menge:i.menge,kat:state.learned[norm(i.name)]||i.kat,notiz:i.notiz||'',on:true}));
+let week=0;
+function weekDays(){const n=new Date(),mo=n.getDate()-(n.getDay()+6)%7+week*7;return [0,1,2,3,4,5,6].map(i=>new Date(n.getFullYear(),n.getMonth(),mo+i))}
+function planOpen(){const d=weekDays().map(isoDay),t=isoDay(new Date());return planAll().filter(e=>!e.done&&d.includes(e.day)&&e.day>=t&&planTpl(e))}
+function renderPlan(){
+ $('planBtn').hidden=!state.v3;
+ if(!$('planScrim').hidden&&!$('days').contains(document.activeElement))drawPlan();
+}
+function drawPlan(){
+ const ds=weekDays(),all=planAll(),t=isoDay(new Date()),tp=tpls(),f=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+ $('wkName').textContent=(week===0?'Diese Woche':week===1?'Nächste Woche':week===-1?'Letzte Woche':'Woche')+` · ${f(ds[0])}–${f(ds[6])}`;
+ $('planHelp').textContent=tp.length?'Wähle für jeden Tag ein Gericht. Die Zutaten kommen danach gesammelt auf die Liste.':'Noch keine Vorlagen. Füge unter „Importieren“ die Zutaten eines Rezepts ein und speichere sie als Vorlage. Dann kannst du sie hier einplanen.';
+ $('days').innerHTML=ds.map(d=>{
+  const k=isoDay(d),name=d.toLocaleDateString('de-DE',{weekday:'long'});
+  return `<div class="day${k<t?' past':k===t?' today':''}" data-day="${k}"><div class="dn">${name.slice(0,2)}<small>${f(d)}</small></div><div>${all.filter(e=>e.day===k).map(e=>`<div class="meal"><span>${esc(e.name)}${e.done?'<small>Zutaten übernommen ✓</small>':e.tpl&&!planTpl(e)?'<small>Vorlage gelöscht</small>':''}</span><button type="button" data-mdel="${esc(e.id)}" aria-label="${esc(e.name)} am ${name} entfernen">×</button></div>`).join('')}<select aria-label="Gericht für ${name} hinzufügen"><option value="">+ Gericht</option>${tp.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}<option value="__text">Eigener Eintrag …</option></select></div></div>`}).join('');
+ const n=planOpen().length;$('planGo').disabled=!n;$('planGo').textContent=n?`Zutaten auf die Liste (${n} ${n===1?'Gericht':'Gerichte'})`:'Zutaten auf die Liste';
+}
+const addMeal=(day,name,tpl)=>{send({t:'putItem',id:uid(),restore:true,data:{name,menge:'',kat:'sonst',done:false,ts:Date.now(),list:PLAN+day+(tpl?'~'+tpl:'')}});drawPlan()};
+$('planBtn').addEventListener('click',()=>{week=0;drawPlan();openSheet('planScrim')});
+$('planScrim').addEventListener('click',e=>{
+ const w=e.target.closest('[data-wk]'),d=e.target.closest('[data-mdel]');
+ if(w){week+=+w.dataset.wk;drawPlan()}
+ else if(d){
+  const id=d.dataset.mdel,old=state.allItems[id];if(!old)return;
+  dropItem(id);drawPlan();toast(`${old.name} entfernt`,async()=>{send({t:'putItem',id,data:old,restore:true});if(!$('planScrim').hidden)drawPlan()});
+ }
+});
+$('days').addEventListener('change',e=>{
+ const day=e.target.closest('[data-day]')?.dataset.day,v=e.target.value;if(!day||!v)return;
+ if(e.target.tagName==='INPUT'){const t=v.trim().slice(0,200);if(t)addMeal(day,t,'');return}
+ if(v==='__text'){const i=document.createElement('input');i.placeholder='z. B. Reste, Auswärts essen';i.setAttribute('aria-label','Eigener Eintrag');i.enterKeyHint='done';e.target.replaceWith(i);i.focus();i.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();i.blur()}});return}
+ const l=state.lists.find(x=>x.id===v);if(l)addMeal(day,l.name,l.id);
+});
+$('planGo').addEventListener('click',()=>{
+ const es=planOpen(),rows=[];if(!es.length)return;
+ for(const e of es)for(const r of tplRows(planTpl(e).id))impAdd(rows,r);
+ if(!rows.length)return;
+ closeSheet('planScrim');impStep(1);impPreview(rows);impPlan=es.map(e=>e.id);$('impTitle').textContent='Zutaten für '+es.map(e=>e.name).join(', ');openSheet('impScrim');
+});
+
+/* ---------- Laufweg lernen ----------
+   Merkt sich nur auf diesem Gerät, in welcher Reihenfolge die Abteilungen abgehakt werden.
+   Ein Einkauf zählt ab 4 Abteilungen; ein Vorschlag kommt erst, wenn mindestens 2 Einkäufe dasselbe zeigen. */
+const TRIP_GAP=60*6e4,TRIP_MIN=4;
+let trips=LS.get('el.trips',{});
+function noteTick(id,it,done){
+ const s=currentStore().id,k=CATNAME[it.kat]?it.kat:'sonst',l=trips[s]=trips[s]||[];let t=l[l.length-1];
+ if(!done){if(t){t.e=t.e.filter(x=>x[0]!==id)}}
+ else{
+  if(!t||Date.now()-t.t>TRIP_GAP){t={t:0,e:[]};l.push(t);
+   trips[s]=[...l.slice(0,-1).filter(x=>new Set(x.e.map(y=>y[1])).size>=TRIP_MIN).slice(-5),t]}
+  t.t=Date.now();t.e.push([id,k]);
+ }
+ LS.set('el.trips',trips);
+}
+function learnedOrder(store){
+ const cur=orderOf(store),net={},key=(a,b)=>a+'>'+b;
+ for(const t of trips[store.id]||[]){
+  if(Date.now()-t.t<10*6e4)continue; // Einkauf läuft vielleicht noch
+  const pos={};t.e.forEach(([,k],i)=>{if(k!=='sonst')(pos[k]=pos[k]||[]).push(i)});
+  const ks=Object.keys(pos);if(ks.length<TRIP_MIN)continue;
+  const med=k=>{const a=pos[k];return (a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2};
+  for(const a of ks)for(const b of ks)if(med(a)<med(b)){net[key(a,b)]=(net[key(a,b)]||0)+1;net[key(b,a)]=(net[key(b,a)]||0)-1}
+ }
+ const w=(a,b)=>{const n=net[key(a,b)]||0;return Math.abs(n)>=2?n:0};
+ const score=o=>{let x=0;for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++)x+=w(o[i],o[j]);return x};
+ // Abteilungen einzeln versetzen, solange es besser passt; bei Gleichstand möglichst wenig ändern
+ let o=cur.slice(),best=score(o);
+ for(let r=0;r<30;r++){
+  let top=null;
+  for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++){if(i===j)continue;const c=o.slice(),[k]=c.splice(i,1);c.splice(j,0,k);const x=score(c);if(x>best&&(!top||x>top.x||(x===top.x&&Math.abs(i-j)<top.d)))top={x,c,d:Math.abs(i-j)}}
+  if(!top)break;o=top.c;best=top.x;
+ }
+ return o.join()===cur.join()?null:o;
+}
+// kleinste Menge verschobener Abteilungen: alles außerhalb der längsten gemeinsamen Reihenfolge
+function movedCats(a,b){
+ const p=b.map(k=>a.indexOf(k)),L=p.map(()=>1),v=p.map(()=>-1);let e=0;
+ for(let i=0;i<p.length;i++){for(let j=0;j<i;j++)if(p[j]<p[i]&&L[j]+1>L[i]){L[i]=L[j]+1;v[i]=j}if(L[i]>L[e])e=i}
+ const keep=new Set();for(let i=e;i>=0;i=v[i])keep.add(b[i]);return b.filter(k=>!keep.has(k));
+}
+let route=null,routeKey='';
+function renderRoute(){
+ const box=$('route'),st=currentStore();
+ if(state.shop||!state.loaded){box.hidden=true;return}
+ const key=st.id+orderOf(st).join()+JSON.stringify((trips[st.id]||[]).map(t=>[t.t,t.e.length,Date.now()-t.t<10*6e4]));
+ if(key!==routeKey){
+  routeKey=key;const o=learnedOrder(st);
+  route=o&&LS.get('el.noroute',{})[st.id]!==o.join()?{store:st,order:o}:null;
+  if(route){const m=movedCats(orderOf(st),o).map(k=>`„${SHORT[k]}“`);box.innerHTML=`<p>Bei <b>${esc(st.name)}</b> hakst du in einer anderen Reihenfolge ab (${esc(m.slice(0,3).join(', '))}${m.length>3?' …':''}). Laufweg anpassen?</p><div><button type="button" class="btn" data-route="show">Ansehen</button><button type="button" class="btn" data-route="no">Nein danke</button></div>`}
+ }
+ box.hidden=!route;
+}
+function dropTrips(id){delete trips[id];LS.set('el.trips',trips);routeKey=''}
+$('route').addEventListener('click',e=>{
+ const b=e.target.closest('[data-route]');if(!b||!route)return;
+ if(b.dataset.route==='no'){const n=LS.get('el.noroute',{});n[route.store.id]=route.order.join();LS.set('el.noroute',n);dropTrips(route.store.id);render();return}
+ const mv=new Set(movedCats(orderOf(route.store),route.order));
+ $('routeTitle').textContent=`Neuer Laufweg für ${route.store.name}`;
+ $('routeRows').innerHTML=route.order.map(k=>`<li${mv.has(k)?' class="mv"':''}>${esc(CATNAME[k])}${mv.has(k)?'<span class="sr"> (verschoben)</span>':''}</li>`).join('');
+ openSheet('routeScrim');
+});
+$('routeGo').addEventListener('click',()=>{
+ closeSheet('routeScrim');if(!route)return;
+ const st=currentStore(),old=orderOf(st),o=route.order;if(st.id!==route.store.id)return;
+ dropTrips(st.id);putStore({id:st.id,name:st.name,order:o});
+ toast(`Laufweg für „${st.name}“ angepasst`,async()=>putStore({id:st.id,name:st.name,order:old}));
+});
+
+/* ---------- Sicherung ---------- */
+const rawLists=()=>[...state.lists,...state.delLists].map(l=>({id:l.id,name:l.name,ts:l.ts||0}));
+const backupData=()=>({app:'einkaufsliste',format:1,datum:new Date().toISOString(),items:clone(state.allItems),lists:rawLists(),stores:clone(state.stores),learned:{...state.learned},history:clone(state.history)});
+const cleanItem=d=>({name:String(d.name).slice(0,200),menge:String(d.menge??'').slice(0,40),kat:CATNAME[d.kat]?d.kat:'sonst',done:!!d.done,ts:+d.ts||0,list:String(d.list||'standard').slice(0,64),notiz:String(d.notiz??'').slice(0,300)});
+function readBackup(text){
+ const j=JSON.parse(text),obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o):[],arr=a=>Array.isArray(a)?a:[];
+ if(!j||j.app!=='einkaufsliste'||!j.items)throw new Error('fremd');
+ return {datum:j.datum,
+  items:obj(j.items).filter(([id,d])=>id&&id.length<=64&&d&&d.name).map(([id,d])=>[id,cleanItem(d)]),
+  lists:arr(j.lists).filter(l=>l&&l.id&&l.name).map(l=>({id:String(l.id).slice(0,64),name:String(l.name).slice(0,60)})),
+  stores:arr(j.stores).filter(x=>x&&x.id&&x.name).map(x=>({id:String(x.id).slice(0,64),name:String(x.name).slice(0,60),order:arr(x.order).filter(k=>CATNAME[k])})),
+  learned:obj(j.learned).filter(([k,v])=>k&&CATNAME[v])};
+}
+// Änderungen, um die Sicherung einzuspielen; ersetzen=false: nur ergänzen, was fehlt
+function restoreOps(b,ersetzen){
+ const ops=[],cur=state.allItems,L=rawLists(),S=state.stores,inB=new Set(b.items.map(([id])=>id)),used=new Set([...b.lists.map(l=>l.id),...b.items.map(([,d])=>d.list)]);
+ if(ersetzen){
+  for(const id of Object.keys(cur))if(!inB.has(id))ops.push({t:'delItem',id});
+  for(const l of L)if(!used.has(l.id)&&l.id!=='standard')ops.push({t:'delList',id:l.id});
+  if(b.stores.length)for(const x of S)if(!b.stores.some(y=>y.id===x.id))ops.push({t:'delStore',id:x.id});
+ }
+ for(const l of b.lists){const o=L.find(x=>x.id===l.id);if(!o||(ersetzen&&o.name!==l.name))ops.push({t:'putList',id:l.id,data:{name:l.name}})}
+ for(const x of b.stores){const o=S.find(y=>y.id===x.id);if(!o||(ersetzen&&(o.name!==x.name||(o.order||[]).join()!==x.order.join())))ops.push({t:'putStore',id:x.id,data:{name:x.name,order:x.order}})}
+ for(const [id,d] of b.items){const o=cur[id];if(!o||(ersetzen&&JSON.stringify(cleanItem(o))!==JSON.stringify(d)))ops.push({t:'putItem',id,data:d,restore:true})}
+ for(const [k,v] of b.learned)if(!state.learned[k]||(ersetzen&&state.learned[k]!==v))ops.push({t:'learn',name:k,kat:v});
+ return ops;
+}
+let bak=null,bakArm=0;
+const bakDate=t=>{const d=new Date(t);return isNaN(d)?'unbekanntem Datum':d.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+function bakReset(){bak=null;$('bakAct').style.display='none';$('bakFile').value='';$('bakRepl').textContent='Alles durch die Sicherung ersetzen';bakArm=0}
+$('bakBtn').addEventListener('click',()=>{const l=LS.get('el.bak',0);$('bakLast').textContent=l?`Letzte Sicherung auf diesem Gerät: ${bakDate(l)}`:'Auf diesem Gerät gibt es noch keine Sicherung.';$('bakInfo').textContent='';bakReset();openSheet('bakScrim')});
+$('bakSave').addEventListener('click',async()=>{
+ const name=`einkaufsliste-${isoDay(new Date())}.json`,text=JSON.stringify(backupData(),null,1);
+ try{
+  const f=new File([text],name,{type:'application/json'});
+  if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]}); // iPhone-App: über „Teilen“ in Dateien sichern
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.target='_self';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+ }catch(e){if(e.name!=='AbortError')$('bakInfo').textContent='Das Speichern hat nicht geklappt. Versuche es am PC oder im normalen Browser.';return}
+ LS.set('el.bak',Date.now());$('bakLast').textContent=`Gespeichert als ${name}.`;
+});
+$('bakFile').addEventListener('change',async()=>{
+ const f=$('bakFile').files[0];if(!f)return;
+ try{bak=readBackup(await f.text())}catch(e){bakReset();$('bakInfo').textContent='Das ist keine Sicherung dieser App.';return}
+ const n=bak.items.length,m=restoreOps(bak,false).filter(o=>o.t==='putItem').length;
+ $('bakInfo').textContent=`Sicherung vom ${bakDate(bak.datum)}: ${n} Einträge, ${bak.stores.length} Läden. Davon fehlen gerade ${m}.`;$('bakAct').style.display='grid';
+});
+function doRestore(repl){
+ const b=bak,ops=restoreOps(b,repl);
+ const n=repl?b.items.length:usedCount()+ops.filter(o=>o.t==='putItem').length;
+ if(n>maxCount()){$('bakInfo').textContent=`Das passt nicht: Es wären ${n} Einträge, möglich sind ${maxCount()}. Leere zuerst den Papierkorb.`;return}
+ const vor=readBackup(JSON.stringify(backupData()));
+ bakReset();closeSheet('bakScrim');
+ if(!ops.length){toast('Es ist schon alles auf dem Stand der Sicherung',null);return}
+ sendAll(ops);toast(repl?'Sicherung eingespielt':'Fehlendes ergänzt',async()=>sendAll(restoreOps(vor,true)));
+}
+$('bakAdd').addEventListener('click',()=>{if(bak)doRestore(false)});
+$('bakRepl').addEventListener('click',()=>{
+ if(!bak)return;
+ if(Date.now()-bakArm>5000){bakArm=Date.now();$('bakRepl').textContent='Wirklich ersetzen? Gilt für alle Mitbenutzer';setTimeout(()=>{$('bakRepl').textContent='Alles durch die Sicherung ersetzen'},5000);return}
+ doRestore(true);
+});
+
 /* ---------- Vorrat (Inventur) ---------- */
 const UNITS={g:['g',1],gr:['g',1],gramm:['g',1],kg:['g',1000],kilo:['g',1000],ml:['ml',1],cl:['ml',10],l:['ml',1000],liter:['ml',1000]};
 const unitOf=u=>{u=u.toLowerCase().replace(/\.$/,'');return UNITS[u]||[/^(|x|stk|stück|stücke)$/.test(u)?'':u.replace(/(en|n)$/,'').replace(/e$/,''),1]};
@@ -1005,7 +1239,7 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&
 const setStock=(x,n)=>patchItem(x.id,{menge:fmtQty(Math.max(0,n),x.u)});
 const newPan=(id,name,kat,n,u)=>send({t:'putItem',id,restore:true,data:{name,menge:fmtQty(n,u),kat,done:false,ts:Date.now(),list:PAN+defMin(u)}});
 // schon offen auf irgendeiner Einkaufsliste?
-const onAnyList=name=>Object.values(state.allItems).some(i=>!i.done&&!isTrash(i)&&!isPan(i)&&!isTpl(i.list||'')&&sameName(i.name,name));
+const onAnyList=name=>Object.values(state.allItems).some(i=>!i.done&&!isTrash(i)&&!isPan(i)&&!isPlan(i)&&!isTpl(i.list||'')&&sameName(i.name,name));
 const toBuy=()=>pantry().filter(x=>x.n<x.min&&!onAnyList(x.name));
 function renderPantry(done){
  $('pantryBtn').hidden=!state.v3;$('stockBtn').hidden=!state.v3||!done;
@@ -1135,18 +1369,19 @@ function parseImport(text){
  }
  return out.slice(0,150);
 }
-const sameUnit=(a,b)=>splitQty(a).u.toLowerCase()===splitQty(b).u.toLowerCase();
-const addQty=(a,b)=>{const x=splitQty(a),y=splitQty(b),t=fmtQty(x.n+y.n,x.u);return t==='1'?'':t};
-function impAdd(out,r){const o=out.find(o=>norm(o.name)===norm(r.name)&&o.on===r.on&&sameUnit(o.menge,r.menge));if(o)o.menge=addQty(o.menge,r.menge);else out.push(r)}
+const sameUnit=(a,b)=>convQty(1,splitQty(a).u,splitQty(b).u)!==null;
+const addQty=(a,b)=>{const x=splitQty(a),y=splitQty(b),t=fmtQty(x.n+convQty(y.n,y.u,x.u),x.u);return t==='1'?'':t};
+function impAdd(out,r){const o=out.find(o=>sameName(o.name,r.name)&&o.on===r.on&&sameUnit(o.menge,r.menge));if(o)o.menge=addQty(o.menge,r.menge);else out.push({...r})}
 let imp=[];
-const openLike=name=>Object.entries(state.items).filter(([,d])=>!d.done&&norm(d.name)===norm(name));
+const openLike=name=>Object.entries(state.items).filter(([,d])=>!d.done&&sameName(d.name,name));
 function drawTpls(){
  const t=state.v3?state.lists.filter(l=>isTpl(l.id)).sort((a,b)=>a.name.localeCompare(b.name,'de')):[];
  $('tplBox').hidden=!t.length;
  $('tpls').innerHTML=t.map(l=>`<span><button type="button" data-tpl="${esc(l.id)}">${esc(l.name)}</button><button type="button" data-tpldel="${esc(l.id)}" aria-label="Vorlage „${esc(l.name)}“ löschen">×</button></span>`).join('');
 }
 function impCount(){const n=imp.filter(r=>r.on).length;$('impGo').textContent=n===1?'1 Artikel übernehmen':`${n} Artikel übernehmen`;$('impGo').disabled=!n;$('tplSaveBtn').disabled=!imp.some(r=>r.tpl)}
-function impStep(n){$('impStep1').hidden=n!==1;$('impStep2').hidden=n!==2;$('impScrim').querySelector('.sheet').scrollTop=0}
+let impPlan=[]; // Wochenplan-Einträge, deren Zutaten gerade in der Vorschau stehen
+function impStep(n){if(n===1){impPlan=[];$('impTitle').textContent='Importieren'}$('impStep1').hidden=n!==1;$('impStep2').hidden=n!==2;$('impScrim').querySelector('.sheet').scrollTop=0}
 function impPreview(rows,name){
  const pan=state.v3?pantry():[];
  imp=rows.map(r=>{
@@ -1204,8 +1439,9 @@ $('impGo').addEventListener('click',()=>{
   if(same){changed.push([same[0],same[1].menge]);patchItem(same[0],{menge:addQty(same[1].menge,r.menge)});return}
   const id=uid();added.push(id);putItem(id,{name:r.name,menge:r.menge,kat:r.kat,notiz:r.notiz||'',done:false,ts:t+i,list:state.list});
  });
+ const plan=impPlan;impPlan=[];plan.forEach(id=>patchItem(id,{done:true}));
  closeSheet('impScrim');
- toast(`${rows.length} Artikel übernommen`,async()=>{added.forEach(dropItem);changed.forEach(([id,menge])=>patchItem(id,{menge}))});
+ toast(`${rows.length} Artikel übernommen`,async()=>{added.forEach(dropItem);changed.forEach(([id,menge])=>patchItem(id,{menge}));plan.forEach(id=>patchItem(id,{done:false}))});
 });
 
 document.querySelectorAll('.scrim').forEach(s=>{
