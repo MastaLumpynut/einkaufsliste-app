@@ -3,29 +3,29 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d6b3c">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Einkauf">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Einkaufsliste</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1a12);--ink:light-dark(#14201a,#eef3ee);--mute:light-dark(#5d6b62,#9fb1a5);
---g:light-dark(#1d6b3c,#173f27);--gi:#ffffff;--lemon:light-dark(#fff1a8,#3a3514);--lemonInk:light-dark(#4a3f00,#f6e79a);
---tom:light-dark(#e2412a,#ff6b52);--line:light-dark(#e3e8e4,#22362a);--card:light-dark(#f4f7f4,#132419);--sheet:light-dark(#ffffff,#13231a)}
+--bg:light-dark(#ffffff,#101613);--ink:light-dark(#14201a,#eef3ee);--mute:light-dark(#5b665f,#a3b0a8);
+--g:light-dark(#17633a,#1f7a48);--acc:light-dark(#17633a,#6cc892);--deep:#0e3b27;--way:light-dark(#0e3b27,#4c9f6f);--nav:calc(62px + env(safe-area-inset-bottom));--gi:#ffffff;--lemon:light-dark(#fff1a8,#3a3514);--lemonInk:light-dark(#4a3f00,#f6e79a);
+--tom:light-dark(#c4321d,#ff8069);--line:light-dark(#e3e8e4,#2b3630);--card:light-dark(#f0f3f1,#1c2520);--sheet:light-dark(#ffffff,#161e1a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{background:var(--g);color:var(--gi);padding:18px 16px 20px}
 .wrap{max-width:760px;margin:0 auto}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -57,17 +57,13 @@ ul{list-style:none;margin:0;padding:0}
 li.it{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);min-height:54px}
 .chk{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
 .chk span{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--g);display:grid;place-items:center}
-:root[data-theme=dark] .chk span{border-color:#5fbf84}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chk span{border-color:#5fbf84}}
 li.done .chk span{background:var(--g);border-color:var(--g)}
 li.done .chk span::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .mid{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:4px 0}
 .nm{border:0;background:none;text-align:start;padding:4px 0;min-height:36px;width:100%;font-size:17px;overflow-wrap:anywhere}
 .mid .chip{min-height:26px;font-size:12px;padding:0 9px;margin-bottom:4px}
 .qty{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.qty button{width:40px;height:40px;border:0;background:none;font-size:22px;font-weight:500;color:var(--g);border-radius:50%;padding:0;line-height:1}
-:root[data-theme=dark] .qty button{color:#5fbf84}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qty button{color:#5fbf84}}
+.qty button{width:40px;height:44px;border:0;background:none;font-size:22px;font-weight:500;color:var(--acc);border-radius:50%;padding:0;line-height:1}
 .qty button:disabled{opacity:.3}
 .qty output{min-width:30px;text-align:center;font-weight:700;font-size:16px;white-space:nowrap}
 .qty output small{font-weight:400;font-size:12px;color:var(--mute);margin-inline-start:2px}
@@ -147,7 +143,7 @@ body.shop .route,body.shop #bakBtn{display:none}
 .pan .low .pn small{color:var(--tom);font-weight:700}
 .pan .pn small{display:block;font-size:13px;color:var(--mute);font-weight:400}
 .pan .stk{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-.pan .stk button,.pan .pdel{width:44px;height:44px;border:0;background:none;color:var(--g);font-size:22px;font-weight:700;padding:0}
+.pan .stk button,.pan .pdel{width:44px;height:44px;border:0;background:none;color:var(--acc);font-size:22px;font-weight:700;padding:0}
 .pan .pdel{color:var(--mute);font-weight:400}
 .pan input,.imp input[type=number]{width:58px;height:40px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
 .pan .min{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
@@ -200,10 +196,9 @@ form.add{position:relative}
 .freq span{flex:none;font-size:13px;opacity:.8}
 .freq button{flex:none;min-height:36px;border-radius:999px;border:1px dashed rgba(255,255,255,.55);background:none;color:#fff;padding:0 12px;font-size:14px;white-space:nowrap}
 .ghost[aria-pressed=true]{background:var(--lemon);color:var(--lemonInk)}
-body.shop .tip,body.shop .grip,body.shop .mid .chip,body.shop .del,body.shop .qty button,body.shop #freq,body.shop li.done,body.shop section.alldone,body.shop #foot .warn{display:none!important}
+body.shop .tip,body.shop .grip,body.shop .mid .chip,body.shop .del,body.shop .qty button,body.shop #freq,body.shop .more{display:none!important}
 body.shop .nm{font-size:21px;font-weight:500}
 body.shop li.it{min-height:66px}
-body.shop .chk span{width:30px;height:30px}
 body.shop .qty{border:0;background:none}
 body.shop .qty output{font-size:19px}
 body.shop section.cat h2{font-size:21px}
@@ -213,57 +208,186 @@ body.shop section.cat h2{font-size:21px}
 .sheet textarea{width:100%;min-height:42vh;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Layout: ruhige Liste (zu Hause) und Laufweg (im Laden) ---------- */
+[hidden]{display:none!important}
+header{background:var(--bg);color:var(--ink);padding:18px 16px 4px}
+header .wrap{display:grid;max-width:728px;grid-template-columns:1fr auto;grid-template-areas:"t a" "p a" "s s";align-items:center;column-gap:12px}
+h1{grid-area:t;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.prog{grid-area:p;font-size:15px;color:var(--mute);opacity:1;margin-top:3px}
+.acts{grid-area:a;display:flex;gap:8px}
+.acts button{min-height:46px;border:0;border-radius:23px;background:var(--g);color:#fff;font-weight:600;padding:0 18px}
+.acts #addBtn{display:none;width:46px;padding:0;place-items:center;background:#fff;color:var(--deep)}
+.storeRow{grid-area:s;display:flex;gap:8px;align-items:center;margin-top:14px}
+.pick{position:relative;flex:none;display:inline-flex;align-items:center;color:var(--acc)}
+.pick::after{content:"";position:absolute;right:16px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.pick select,.storeRow .pick select{appearance:none;-webkit-appearance:none;field-sizing:content;min-height:44px;border:0;border-radius:22px;background:light-dark(#e6f0ea,#21392c);color:var(--acc);font-weight:600;padding:0 36px 0 16px;max-width:44vw;text-overflow:ellipsis;cursor:pointer}
+.lists{flex:1;margin:0 -16px 0 0;padding:0 16px 0 0}
+.lists button{min-height:44px;border-radius:22px;background:var(--card);color:var(--ink)}
+.lists button.on{background:var(--ink);color:var(--bg)}
+main{padding:4px 16px calc(var(--dock,140px) + 24px)}
+section.cat{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+section.cat h2{font-size:15px;line-height:22px;margin:0;color:var(--acc)}
+li.it{border:0;min-height:52px}
+.chk{margin-inline-start:-10px}
+.chk span{border-radius:7px;border:2px solid light-dark(#7d8a82,#8b9a91)}
+li.done .chk span::after{width:5px;height:10px}
+.mid{margin-inline-start:2px}
+.nm{font-weight:500;min-height:44px}
+li.done .nm{font-weight:400}
+li.it .notiz{margin:-9px 0 6px;line-height:1.3}
+.qty{border:0;border-radius:22px}
+.qty output{font-weight:600}
+.more{flex:none;width:44px;height:44px;margin-inline-end:-10px;border:0;background:none;color:var(--mute);display:grid;place-items:center;padding:0}
+.mid .chip{min-height:36px;font-size:14px;padding:0 12px}
+.donebar{justify-content:flex-start;margin:18px 0 0}
+.ghost2{min-height:44px;border-radius:22px;font-size:15px}
+.btn{min-height:48px;border-radius:12px}
+.finish{margin-top:16px}
+/* untere Leiste */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:19;background:var(--bg);border-top:1px solid var(--line)}
+.dockin{padding:10px 16px}
+form.add{margin:0}
+form.add input{height:52px;border-radius:14px;background:var(--card);color:var(--ink);font-weight:500}
+form.add input::placeholder{color:var(--mute);opacity:1}
+form.add button{border-radius:14px;background:var(--g);color:#fff;padding:0;display:grid;place-items:center}
+form.add button.mic{background:light-dark(#e6f0ea,#21392c);color:var(--acc)}
+#sugg{top:auto;bottom:calc(100% + 6px);max-height:min(46vh,290px)}
+#sugg button{min-width:0;color:inherit;font-weight:500;background:none;border-radius:8px}
+#sugg button.act,#sugg button:hover{background:var(--card)}
+.hint{margin:0 2px 8px;min-height:0;font-size:15px;line-height:1.35;color:var(--mute);opacity:1}
+.hint:empty{display:none}
+.freq{display:none;margin:0 -16px 10px;padding:0 16px}
+body.typing .freq,body.leer .freq{display:flex}
+.freq span{font-size:14px;color:var(--mute);opacity:1}
+.freq button{min-height:44px;border-radius:22px;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:15px}
+.tabs{display:flex;height:var(--nav);padding:0 8px env(safe-area-inset-bottom);border-top:1px solid var(--line);max-width:760px;margin:0 auto}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font-size:13px;line-height:1.2;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.tabs button[aria-current=page]{color:var(--acc);font-weight:700}
+.tabs i{position:relative;display:block;font-style:normal;height:24px}
+.tabs i b{position:absolute;left:16px;top:-5px;min-width:19px;height:19px;border-radius:10px;padding:0 5px;background:var(--tom);color:light-dark(#fff,#1b0905);font-size:12px;line-height:19px;text-align:center}
+@media (pointer:coarse){body.typing .tabs{display:none}}
+.toast{bottom:calc(var(--dock,140px) + 10px)!important}
+/* Vorrat, Woche und Mehr sind Seiten, keine Fenster */
+.scrim.page{bottom:var(--nav);background:var(--bg);align-items:stretch}
+.page .sheet{max-width:760px;max-height:none;border-radius:0;background:var(--bg);padding:20px 16px 28px!important;outline:0}
+.page .sheet>h3{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin-bottom:6px}
+.menu{margin:18px 0 0}
+.menu h4{margin:0;font-size:15px;color:var(--acc)}
+.menu button{display:flex;align-items:center;width:100%;min-height:54px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:0;font-size:17px;font-weight:500}
+.menu button.warn{color:var(--tom)}
+.menu button:disabled{color:var(--mute);opacity:.6}
+.trash{margin-top:22px}
+/* Einkaufsmodus: der Laufweg als Linie */
+body.shop header{background:var(--deep);color:#fff;padding-bottom:16px}
+body.shop header .wrap{grid-template-areas:"s a" "p p"}
+body.shop h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.shop .lists{display:none}
+body.shop .storeRow{margin:0}
+body.shop .prog{color:#fff;font-size:17px;font-weight:500;margin-top:8px}
+body.shop .pick{color:#fff}
+body.shop .pick select{background:none;color:#fff;font-size:30px;font-weight:700;padding:0 28px 0 0;max-width:52vw}
+body.shop .pick::after{right:6px;width:9px;height:9px;border-width:0 3px 3px 0}
+body.shop .acts #addBtn{display:grid}
+body.shop #shopBtn{background:rgba(255,255,255,.16)}
+body.shop:not(.shopadd):not(.leer) .dockin{display:none}
+body.shop .dock{border-top:0}
+.way{position:relative;padding:8px 0;margin-top:6px}
+.way::before{content:"";position:absolute;left:14px;top:34px;bottom:34px;width:6px;background:var(--way)}
+.stop{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:4px 0;border:0;background:none;text-align:start;font-size:19px;font-weight:600;line-height:1.25}
+.stop .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700;border:3px solid var(--way);background:var(--bg)}
+.stop .tx{flex:1}
+.stop small{display:block;font-size:15px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .ct{flex:none;font-size:15px;font-weight:400;color:var(--mute)}
+.stop.ok{color:var(--mute)}
+.stop.ok .no{background:var(--way);color:var(--bg)}
+body.shop section.cat{position:relative;margin:8px -8px;padding:12px 16px 4px 8px;border:0;border-radius:16px;background:#ffd43b;color:#1c1a00;scroll-margin:16px 0 calc(var(--dock,64px) + 16px)}
+body.shop section.cat h2{gap:16px;font-size:26px;line-height:1.1;color:inherit;padding-bottom:12px;font-weight:700}
+body.shop section.cat .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1c1a00;color:#ffd43b;font-size:18px}
+body.shop li.it{min-height:62px;border-top:2px solid #dfb000;gap:12px}
+body.shop .chk{width:34px;margin:0}
+body.shop .chk span{width:32px;height:32px;border-radius:50%;border:3px solid #1c1a00}
+body.shop li.done .chk span{background:#1c1a00}
+body.shop li.done .chk span::after{width:7px;height:13px;border-width:0 3px 3px 0}
+body.shop .mid{margin:0}
+body.shop .nm{font-size:22px;font-weight:600;line-height:1.15;min-height:48px;color:inherit}
+body.shop li.done .nm{font-weight:400;color:#4d4500}
+body.shop li.it .notiz{margin:-9px 0 9px;font-size:16px;color:inherit}
+body.shop .qty{background:none}
+body.shop .qty output{font-size:21px;font-weight:700;text-align:end}
+body.shop :focus-visible{outline-color:#fff}
+body.shop main :focus-visible{outline-color:var(--acc)}
+body.shop section.cat :focus-visible{outline-color:#1c1a00}
+body.shop .dock :focus-visible,body.shop .scrim :focus-visible{outline-color:var(--acc)}
+body.shop .qty output small{font-size:16px;color:inherit}
 /* nur in der installierten App: Abstand zu Statusleiste und Home-Balken */
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-.toast{bottom:calc(20px + env(safe-area-inset-bottom))}
 .setuplink{margin-top:28px;font-size:14px}.setuplink a{color:var(--mute)}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="top">
-   <div>
-    <h1 id="title">Einkaufsliste</h1>
-    <div class="prog" id="prog">Noch nichts auf der Liste</div>
-   </div>
-   <div class="storeRow">
-    <label class="sr" for="store">Laden</label>
-    <select id="store" aria-label="Laden"></select>
-    <button class="ghost" id="editStore" type="button" aria-label="Laufweg dieses Ladens bearbeiten">Laufweg</button>
-    <button class="ghost" id="shopBtn" type="button" aria-pressed="false" title="Einkaufsmodus: groß, Erledigtes verschwindet">Einkaufen</button>
-   </div>
+  <h1 id="title">Einkaufsliste</h1>
+  <div class="prog" id="prog" aria-live="polite">Noch nichts auf der Liste</div>
+  <div class="acts">
+   <button id="addBtn" type="button" aria-label="Artikel hinzufügen" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+   <button id="shopBtn" type="button" title="Führt dich Abteilung für Abteilung durch den Laden">Einkaufen</button>
   </div>
-  <div class="bar"><i id="barFill"></i></div>
-  <nav class="lists" id="lists" aria-label="Listen" hidden></nav>
-  <form class="add" id="addForm" autocomplete="off">
-   <label class="sr" for="addInput">Artikel hinzufügen</label>
-   <input id="addInput" name="artikel" placeholder="z. B. 2 Milch, Brot" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
-   <ul id="sugg" role="listbox" aria-label="Vorschläge" hidden></ul>
-   <button type="button" class="mic" id="mic" hidden aria-label="Artikel per Sprache eingeben" aria-pressed="false" title="Spracheingabe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-   <button type="submit" aria-label="Hinzufügen">+</button>
-  </form>
-  <div class="freq" id="freq" hidden></div>
-  <div class="hint" id="hint"></div>
+  <div class="storeRow">
+   <span class="pick"><select id="store" aria-label="Laden"></select></span>
+   <nav class="lists" id="lists" aria-label="Listen" hidden></nav>
+  </div>
  </div>
 </header>
 <main class="wrap">
  <div class="note" id="note"></div>
  <div class="full" id="full" role="alert" hidden></div>
- <div class="topbar"><button type="button" class="ghost2" id="importBtn">Importieren</button><button type="button" class="ghost2" id="pantryBtn" hidden>Vorrat</button><button type="button" class="ghost2" id="planBtn" hidden>Wochenplan</button></div>
  <div class="route" id="route" hidden></div>
  <div id="list"></div>
- <div class="foot" id="foot" hidden>
-  <button class="btn" id="shareBtn" type="button">Als Text teilen</button>
-  <button class="btn" id="stockBtn" type="button" hidden>Einkäufe in den Vorrat</button>
-  <button class="btn" id="clearDone" type="button">Erledigte entfernen</button>
-  <button class="btn warn" id="clearAll" type="button">Liste leeren</button>
- </div>
- <button type="button" class="ghost2" id="bakBtn" style="margin-top:28px" hidden>Sicherung</button>
- <section class="trash" id="trash" hidden aria-label="Papierkorb"></section>
- <p class="setuplink"><a href="./#einrichten">Link zur Liste ändern</a></p>
 </main>
+
+<div class="dock" id="dock">
+ <div class="wrap dockin">
+  <div class="hint" id="hint" role="status"></div>
+  <div class="freq" id="freq" hidden></div>
+  <form class="add" id="addForm" autocomplete="off">
+   <label class="sr" for="addInput">Artikel hinzufügen</label>
+   <input id="addInput" name="artikel" placeholder="Artikel hinzufügen" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+   <ul id="sugg" role="listbox" aria-label="Vorschläge" hidden></ul>
+   <button type="button" class="mic" id="mic" hidden aria-label="Artikel per Sprache eingeben" aria-pressed="false" title="Spracheingabe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <button type="submit" aria-label="Hinzufügen"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="Bereiche">
+  <button type="button" id="listBtn" aria-current="page"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></i>Liste</button>
+  <button type="button" id="pantryBtn" hidden><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v4H3zM10 12h4"/></svg><b id="panBadge" hidden></b></i>Vorrat</button>
+  <button type="button" id="planBtn" hidden><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i>Woche</button>
+  <button type="button" id="moreBtn"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></i>Mehr</button>
+ </nav>
+</div>
+
+<div class="scrim page" id="moreScrim" hidden>
+ <div class="sheet" role="region" tabindex="-1" aria-labelledby="moreTitle">
+  <h3 id="moreTitle">Mehr</h3>
+  <div class="menu" id="foot" hidden>
+   <h4>Diese Liste</h4>
+   <button id="shareBtn" type="button">Als Text teilen</button>
+   <button id="stockBtn" type="button" hidden>Einkäufe in den Vorrat</button>
+   <button id="clearDone" type="button">Erledigte entfernen</button>
+   <button class="warn" id="clearAll" type="button">Liste leeren</button>
+  </div>
+  <div class="menu">
+   <h4>Einrichten</h4>
+   <button id="importBtn" type="button">Rezept oder Liste importieren</button>
+   <button id="editStore" type="button">Laden und Laufweg ändern</button>
+   <button id="bakBtn" type="button" hidden>Sicherung</button>
+  </div>
+  <section class="trash" id="trash" hidden aria-label="Papierkorb"></section>
+ <p class="setuplink"><a href="./#einrichten">Link zur Liste ändern</a></p>
+<!--mehr-->
+ </div>
+</div>
 
 <div class="toast" id="toast" hidden role="status"><span id="toastTxt"></span><button id="undo" type="button">Rückgängig</button></div>
 
@@ -276,19 +400,19 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
    <label id="edNotizL" class="wide">Notiz<input id="edNotiz" maxlength="300" placeholder="z. B. die laktosefreie" enterkeyhint="done"></label>
    <button class="btn pri">Speichern</button>
   </form>
-  <p id="catSub">Oder Kategorie antippen – das speichert sofort, und die App merkt sich die Wahl.</p>
+  <p id="catSub">Kategorie antippen speichert sofort. Die App merkt sich die Wahl.</p>
   <div class="catpick" id="catPick"></div>
-  <div class="row"><span></span><button class="btn" type="button" data-close>Abbrechen</button></div>
+  <div class="row"><button class="btn warn" type="button" id="edDel">Löschen</button><button class="btn" type="button" data-close>Abbrechen</button></div>
  </div>
 </div>
 
-<div class="scrim" id="planScrim" hidden>
- <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+<div class="scrim page" id="planScrim" hidden>
+ <div class="sheet" role="region" tabindex="-1" aria-labelledby="planTitle">
   <h3 id="planTitle">Wochenplan</h3>
   <p id="planHelp"></p>
   <div class="wk"><button class="btn" type="button" data-wk="-1" aria-label="Woche zurück">‹</button><b id="wkName" aria-live="polite"></b><button class="btn" type="button" data-wk="1" aria-label="Woche vor">›</button></div>
   <div id="days"></div>
-  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-close>Schließen</button><button class="btn pri" type="button" id="planGo">Zutaten auf die Liste</button></div>
+  <div style="margin-top:16px"><button class="btn pri" type="button" id="planGo" style="width:100%">Zutaten auf die Liste</button></div>
  </div>
 </div>
 <div class="scrim" id="routeScrim" hidden>
@@ -313,15 +437,14 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-close>Schließen</button></div>
  </div>
 </div>
-<div class="scrim" id="panScrim" hidden>
- <div class="sheet pan" role="dialog" aria-modal="true" aria-labelledby="panTitle">
+<div class="scrim page" id="panScrim" hidden>
+ <div class="sheet pan" role="region" tabindex="-1" aria-labelledby="panTitle">
   <h3 id="panTitle">Vorrat</h3>
   <p>Für die Inventur alles durchgehen und die Zahlen anpassen. Was unter dem Minimum liegt, kommt mit einem Tipp auf die Liste.</p>
   <form class="tplsave" id="panForm" autocomplete="off"><label class="sr" for="panAdd">Artikel in den Vorrat aufnehmen</label><input id="panAdd" placeholder="z. B. 3 Nudeln, 500 g Mehl"><button class="btn">Aufnehmen</button></form>
   <p id="panMsg" role="status"></p>
   <button class="btn pri" type="button" id="panBuy" style="width:100%" hidden></button>
   <div id="panRows"></div>
-  <div class="row" style="margin-top:16px"><button class="btn" type="button" data-close>Schließen</button></div>
  </div>
 </div>
 <div class="scrim" id="stockScrim" hidden>
@@ -719,47 +842,72 @@ function render(){
 
  renderLists();renderFreq();
  document.body.classList.toggle('shop',!!state.shop);
- $('shopBtn').setAttribute('aria-pressed',!!state.shop);$('shopBtn').textContent=state.shop?'Fertig':'Einkaufen';
+ $('shopBtn').textContent=state.shop?'Fertig':'Einkaufen';
  const items=Object.entries(state.items).map(([id,d])=>({id,...d}));
  const total=items.length,done=items.filter(i=>i.done).length;
- $('prog').textContent=total?`${done} von ${total} erledigt · Laufweg: ${cur.name}`:'Noch nichts auf der Liste';
- $('barFill').style.width=total?(done/total*100)+'%':'0';
+ const left=total-done;document.body.classList.toggle('leer',!total);
+ if(!state.shop||!left)$('prog').textContent=!total?'Noch nichts auf der Liste':left?`Noch ${left} Artikel${done?`, ${done} erledigt`:''}`:'Alles erledigt';
+ tint();
  $('foot').hidden=!total;
  $('clearDone').disabled=!done;
 
  renderTrash();renderPantry(done);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
  if(!total){
-  $('list').innerHTML=state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe oben einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`;
+  $('list').innerHTML=state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe unten einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`;
   return;
  }
- let step=0;
  const shown=state.showDone||state.shop?items:items.filter(i=>!i.done);
- const html=orderOf(cur).map(k=>{
-  const its=shown.filter(i=>(CATNAME[i.kat]?i.kat:'sonst')===k);
-  if(!its.length)return '';
-  step++;
-  its.sort((a,b)=>(a.done-b.done)||((a.ts||0)-(b.ts||0)));
-  const open=its.filter(i=>!i.done).length;
-  return `<section class="cat${open?'':' alldone'}" data-k="${k}"><h2><span class="step" aria-hidden="true">${step}</span>${esc(CATNAME[k])}<span class="n">${open?open+' offen':'alles da'}</span></h2><ul>${its.map(i=>`
+ const secs=orderOf(cur).map(k=>{
+  const its=shown.filter(i=>(CATNAME[i.kat]?i.kat:'sonst')===k).sort((a,b)=>(a.done-b.done)||((a.ts||0)-(b.ts||0)));
+  return {k,its,open:its.filter(i=>!i.done)};
+ }).filter(x=>x.its.length);
+ if(state.shop){renderWay(cur,secs,total,done);return}
+ const html=secs.map(x=>`<section class="cat${x.open.length?'':' alldone'}" data-k="${x.k}"><h2>${esc(CATNAME[x.k])}</h2><ul>${x.its.map(rowHtml).join('')}</ul></section>`).join('');
+ const bar=done?`<div class="donebar"><button type="button" class="ghost2" id="toggleDone">${state.showDone?`Erledigte ausblenden (${done})`:`Erledigte anzeigen (${done})`}</button></div>`:'';
+ $('list').innerHTML=(html||`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`)+bar;
+}
+function rowHtml(i){
+ const q=splitQty(i.menge),min=q.n<=stepOf(q.u),k=CATNAME[i.kat]?i.kat:'sonst';
+ return `
    <li class="it${i.done?' done':''}" data-id="${esc(i.id)}">
     <button class="chk" data-act="toggle" aria-label="${esc(i.name)} ${i.done?'wieder offen':'abhaken'}"><span></span></button>
     <div class="mid">
      <button class="nm" data-act="toggle">${esc(i.name)}</button>
      ${i.notiz?`<span class="notiz">${esc(i.notiz)}</span>`:''}
-     <button class="chip${k==='sonst'?' ask':''}" data-act="cat" aria-label="${esc(i.name)} bearbeiten, Kategorie ${esc(SHORT[k])}">${k==='sonst'?'Kategorie?':esc(SHORT[k])} ✎</button>
+     ${k==='sonst'?`<button class="chip ask" data-act="cat" aria-label="Kategorie für ${esc(i.name)} wählen">Kategorie wählen</button>`:''}
     </div>
-    ${(()=>{const q=splitQty(i.menge),min=q.n<=stepOf(q.u);return `<div class="qty" role="group" aria-label="Menge ${esc(i.name)}">
+    <div class="qty" role="group" aria-label="Menge ${esc(i.name)}">
      <button type="button" data-act="minus" aria-label="${esc(i.name)}: weniger"${min?' disabled':''}>−</button>
      <output aria-live="polite">${esc(fmtQty(q.n,''))}${q.u?`<small>${esc(q.u)}</small>`:''}</output>
-     <button type="button" data-act="plus" aria-label="${esc(i.name)}: mehr">+</button></div>`})()}
-    <button class="del" data-act="del" aria-label="${esc(i.name)} löschen">×</button>
-   </li>`).join('')}</ul></section>`;
- }).join('');
- const finish=state.shop&&done===total?`<div class="finish"><b>Alles im Korb!</b>Gut gemacht.<div class="row">${state.v3?'<button class="btn pri" type="button" data-fin="stock">Einkäufe in den Vorrat</button>':''}<button class="btn${state.v3?'':' pri'}" type="button" data-fin="clear">Erledigte entfernen</button><button class="btn" type="button" data-fin="end">Einkaufsmodus beenden</button></div></div>`:'';
- const bar=done&&!state.shop?`<div class="donebar"><button type="button" class="ghost2" id="toggleDone" aria-pressed="${!state.showDone}">${state.showDone?`Erledigte ausblenden (${done})`:`Erledigte anzeigen (${done})`}</button></div>`:'';
- const allHidden=!html&&!finish?`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`:'';
- $('list').innerHTML=bar+html+allHidden+finish;
+     <button type="button" data-act="plus" aria-label="${esc(i.name)}: mehr">+</button></div>
+    <button class="more" data-act="cat" aria-label="${esc(i.name)} bearbeiten oder löschen, Kategorie ${esc(SHORT[k])}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01"/></svg></button>
+   </li>`;
 }
+// Einkaufsmodus: Abteilungen als Stationen, die aktuelle groß. Ist sie fertig, geht es zur nächsten offenen.
+let stopK=null,peek=false,lastStop=null;
+function renderWay(cur,secs,total,done){
+ const at=secs.find(x=>x.k===stopK);
+ if(at&&at.open.length)peek=false;
+ else if(!at||!peek){
+  const ord=orderOf(cur),from=ord.indexOf(stopK),open=secs.filter(x=>x.open.length);
+  const nx=open.find(x=>ord.indexOf(x.k)>from)||open[0];stopK=nx?nx.k:null;peek=false;
+ }
+ const n=x=>x.open.length+' Artikel',tick='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+ const way=secs.map((x,i)=>x.k===stopK
+  ?`<section class="cat" data-k="${x.k}" aria-current="step"><h2><span class="no">${i+1}</span>${esc(CATNAME[x.k])}</h2><ul>${x.its.map(rowHtml).join('')}</ul></section>`
+  :`<button type="button" class="stop${x.open.length?'':' ok'}" data-stop="${x.k}"><span class="no">${x.open.length?i+1:tick}</span><span class="tx">${esc(CATNAME[x.k])}${x.open.length?`<small>${esc(x.open.map(o=>o.name).join(', '))}</small>`:''}</span><span class="ct">${x.open.length?n(x):'erledigt'}</span></button>`).join('');
+ const finish=done===total?`<div class="finish"><b>Alles im Korb!</b>Gut gemacht.<div class="row">${state.v3?'<button class="btn pri" type="button" data-fin="stock">Einkäufe in den Vorrat</button>':''}<button class="btn${state.v3?'':' pri'}" type="button" data-fin="clear">Erledigte entfernen</button><button class="btn" type="button" data-fin="end">Einkaufsmodus beenden</button></div></div>`:'';
+ if(total>done){const i=secs.findIndex(x=>x.k===stopK);$('prog').textContent=`Abteilung ${i+1} von ${secs.length}, noch ${total-done} Artikel`}
+ $('list').innerHTML=finish+`<div class="way">${way}</div>`;
+ if(stopK!==lastStop){
+  const first=lastStop===null;lastStop=stopK;
+  if(!first)(stopK?$('list').querySelector('section.cat'):$('list').firstChild).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ }
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(!b)return;stopK=b.dataset.stop;peek=true;render()});
+// Farbe der Statusleiste der installierten App passend zum Kopf
+function tint(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.querySelector('header')).backgroundColor}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
 function listName(id){if(String(id).startsWith(PAN))return 'Vorrat';const l=state.lists.find(x=>x.id===id);return l?l.name:(id==='standard'?'Einkaufsliste':'Liste')}
 function renderTrash(){
  const box=$('trash'),recs=new Set(state.delLists.map(l=>l.id));
@@ -948,8 +1096,10 @@ let wake=null;
 async function keepAwake(on){
  try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){wake=null}
 }
-function setShop(on){state.shop=on;LS.set('el.shop',on);keepAwake(on);hideSugg();render();if(on)scrollTo({top:0})}
+function setShop(on){state.shop=on;stopK=null;peek=false;lastStop=null;shopAdd(false);LS.set('el.shop',on);keepAwake(on);hideSugg();render();if(on)scrollTo({top:0})}
 $('shopBtn').addEventListener('click',()=>setShop(!state.shop));
+function shopAdd(on){document.body.classList.toggle('shopadd',on);$('addBtn').setAttribute('aria-expanded',on);if(on)$('addInput').focus()}
+$('addBtn').addEventListener('click',()=>shopAdd(!document.body.classList.contains('shopadd')));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.shop)keepAwake(true)});
 $('list').addEventListener('click',e=>{
  const f=e.target.closest('[data-fin]');if(!f)return;
@@ -1015,14 +1165,14 @@ $('clearAll').addEventListener('click',()=>{
  const b=$('clearAll');
  if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich alles löschen?';setTimeout(()=>b.textContent='Liste leeren',4000);return}
  armed=0;b.textContent='Liste leeren';
- const ids=Object.keys(state.items);removeMany(ids,`${ids.length} Artikel gelöscht`);
+ const ids=Object.keys(state.items);openPage(null);removeMany(ids,`${ids.length} Artikel gelöscht`);
 });
 
 /* ---------- Kategorie wählen ---------- */
 let catFor=null;
 function openCat(id){
  catFor=id;const it=state.allItems[id];if(!it)return;
- $('edName').value=it.name;$('edMenge').value=it.menge||'';$('edMengeL').hidden=isPan(it);$('edNotiz').value=it.notiz||'';$('edNotizL').hidden=isPan(it)||!(server.v>=4); // im Vorrat gibt es eigene Felder für die Menge
+ $('edName').value=it.name;$('edMenge').value=it.menge||'';$('edMengeL').hidden=isPan(it);$('edNotiz').value=it.notiz||'';$('edDel').hidden=isPan(it);$('edNotizL').hidden=isPan(it)||!(server.v>=4); // im Vorrat gibt es eigene Felder für die Menge
  $('catPick').innerHTML=orderOf(currentStore()).map(k=>`<button type="button" data-k="${k}" class="${k===it.kat?'on':''}">${esc(CATNAME[k])}</button>`).join('');
  openSheet('catScrim');($('catPick').querySelector('.on')||$('catPick').querySelector('button')).focus({preventScroll:true}); // Tastatur nicht ungefragt öffnen
 }
@@ -1042,12 +1192,29 @@ function saveEdit(kat){
  $('hint').textContent=kat?`Gemerkt: ${name} → ${CATNAME[kat]}`:d.name?`${it.name} heißt jetzt ${name}`:'';
  if(!$('panScrim').hidden)drawPan();
 }
+$('edDel').addEventListener('click',()=>{const it=state.items[catFor];closeSheet('catScrim');if(it)removeMany([catFor],`${it.name} gelöscht`)});
 $('catForm').addEventListener('submit',e=>{e.preventDefault();saveEdit()});
 $('catPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&catFor)saveEdit(b.dataset.k)});
 
 /* ---------- Läden & Laufweg ---------- */
 let edit=null,lastFocus=null;
 function openSheet(id){lastFocus=document.activeElement;$(id).hidden=false;const f=$(id).querySelector('input,button');f&&f.focus()}
+/* Untere Leiste: Vorrat, Woche und Mehr als Seiten, immer nur eine offen */
+const PAGES={panScrim:'pantryBtn',planScrim:'planBtn',moreScrim:'moreBtn'};
+function openPage(id){for(const p in PAGES)$(p).hidden=p!==id;if(id){lastFocus=$(PAGES[id]);const s=$(id).querySelector('.sheet');s.scrollTop=0;s.focus({preventScroll:true})}}
+function drawTabs(){let on='listBtn';for(const p in PAGES)if(!$(p).hidden)on=PAGES[p];for(const b of $('tabs').children)b.id===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+for(const p in PAGES)new MutationObserver(drawTabs).observe($(p),{attributeFilter:['hidden']});
+$('listBtn').addEventListener('click',()=>{const was=Object.keys(PAGES).some(p=>!$(p).hidden);openPage(null);if(!was)scrollTo({top:0})});
+$('moreBtn').addEventListener('click',()=>openPage('moreScrim'));
+// Ein Menüpunkt schließt „Mehr“ und zeigt danach wieder die Liste
+$('moreScrim').addEventListener('click',e=>{const b=e.target.closest('.menu button');if(b&&b.id!=='clearAll'){openPage(null);$('moreBtn').focus()}},true);
+/* Höhe der Leiste für Abstände; auf dem iPhone bleibt das Eingabefeld über der Tastatur */
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px')).observe($('dock'));
+if(window.visualViewport){const v=visualViewport,f=()=>{const off=v.scale>1.05?0:Math.max(0,innerHeight-v.height-v.offsetTop);$('dock').style.transform=off>60?`translateY(${-off}px)`:''};v.addEventListener('resize',f);v.addEventListener('scroll',f)}
+$('dock').addEventListener('focusin',e=>{if(e.target.closest('.dockin'))document.body.classList.add('typing')});
+$('dock').addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('.dockin'))document.body.classList.remove('typing')},150));
+$('freq').addEventListener('pointerdown',e=>{if(document.activeElement===$('addInput'))e.preventDefault()});
+let hintT;new MutationObserver(()=>{clearTimeout(hintT);const t=$('hint').textContent;if(t&&!/^Ich höre zu/.test(t))hintT=setTimeout(()=>{$('hint').textContent=''},8000)}).observe($('hint'),{childList:true});
 function closeSheet(id){$(id).hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
 /* ---------- Wochenplan ---------- */
 function isoDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1066,14 +1233,14 @@ function renderPlan(){
 function drawPlan(){
  const ds=weekDays(),all=planAll(),t=isoDay(new Date()),tp=tpls(),f=d=>d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
  $('wkName').textContent=(week===0?'Diese Woche':week===1?'Nächste Woche':week===-1?'Letzte Woche':'Woche')+` · ${f(ds[0])}–${f(ds[6])}`;
- $('planHelp').textContent=tp.length?'Wähle für jeden Tag ein Gericht. Die Zutaten kommen danach gesammelt auf die Liste.':'Noch keine Vorlagen. Füge unter „Importieren“ die Zutaten eines Rezepts ein und speichere sie als Vorlage. Dann kannst du sie hier einplanen.';
+ $('planHelp').textContent=tp.length?'Wähle für jeden Tag ein Gericht. Die Zutaten kommen danach gesammelt auf die Liste.':'Noch keine Vorlagen. Füge unter „Mehr“ über „Rezept oder Liste importieren“ die Zutaten eines Rezepts ein und speichere sie als Vorlage. Dann kannst du sie hier einplanen.';
  $('days').innerHTML=ds.map(d=>{
   const k=isoDay(d),name=d.toLocaleDateString('de-DE',{weekday:'long'});
   return `<div class="day${k<t?' past':k===t?' today':''}" data-day="${k}"><div class="dn">${name.slice(0,2)}<small>${f(d)}</small></div><div>${all.filter(e=>e.day===k).map(e=>`<div class="meal"><span>${esc(e.name)}${e.done?'<small>Zutaten übernommen ✓</small>':e.tpl&&!planTpl(e)?'<small>Vorlage gelöscht</small>':''}</span><button type="button" data-mdel="${esc(e.id)}" aria-label="${esc(e.name)} am ${name} entfernen">×</button></div>`).join('')}<select aria-label="Gericht für ${name} hinzufügen"><option value="">+ Gericht</option>${tp.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}<option value="__text">Eigener Eintrag …</option></select></div></div>`}).join('');
  const n=planOpen().length;$('planGo').disabled=!n;$('planGo').textContent=n?`Zutaten auf die Liste (${n} ${n===1?'Gericht':'Gerichte'})`:'Zutaten auf die Liste';
 }
 const addMeal=(day,name,tpl)=>{send({t:'putItem',id:uid(),restore:true,data:{name,menge:'',kat:'sonst',done:false,ts:Date.now(),list:PLAN+day+(tpl?'~'+tpl:'')}});drawPlan()};
-$('planBtn').addEventListener('click',()=>{week=0;drawPlan();openSheet('planScrim')});
+$('planBtn').addEventListener('click',()=>{week=0;drawPlan();openPage('planScrim')});
 $('planScrim').addEventListener('click',e=>{
  const w=e.target.closest('[data-wk]'),d=e.target.closest('[data-mdel]');
  if(w){week+=+w.dataset.wk;drawPlan()}
@@ -1245,7 +1412,7 @@ function renderPantry(done){
  $('pantryBtn').hidden=!state.v3;$('stockBtn').hidden=!state.v3||!done;
  if(!state.v3)return;
  const low=pantry().filter(x=>x.n<x.min).length;
- $('pantryBtn').textContent=low?`Vorrat (${low} knapp)`:'Vorrat';
+ $('panBadge').hidden=!low;$('pantryBtn').setAttribute('aria-label',low?`Vorrat, ${low} knapp`:'Vorrat');$('panBadge').textContent=low||'';
  if(!$('panScrim').hidden&&!$('panRows').contains(document.activeElement))drawPan();
 }
 function drawPan(){
@@ -1256,7 +1423,7 @@ function drawPan(){
   return `<h4>${esc(t)}</h4><ul>${its.map(x=>{const low=x.n<x.min,e=esc(x.name);return `<li data-pid="${esc(x.id)}" class="${low?'low':''}"><button type="button" class="pn" data-ped aria-label="${e} bearbeiten">${e} ✎<small>${low?(onAnyList(x.name)?'knapp · steht auf der Liste':'knapp'):'genug da'}</small></button><span class="stk"><button type="button" data-ps="-1" aria-label="${e}: Bestand verringern">−</button><input data-pf="n" inputmode="decimal" value="${fmtQty(x.n,'')}" aria-label="${e}: Bestand${x.u?' in '+esc(x.u):''}"><button type="button" data-ps="1" aria-label="${e}: Bestand erhöhen">+</button></span><button type="button" class="pdel" data-pdel aria-label="${e} aus dem Vorrat löschen">×</button><label class="min">${x.u?`Einheit: ${esc(x.u)} · `:''}Minimum <input data-pf="min" inputmode="decimal" value="${fmtQty(x.min,'')}" aria-label="${e}: Mindestmenge"></label></li>`}).join('')}</ul>`;
  }).join(''):'<div class="empty"><b>Noch kein Vorrat</b>Trage oben ein, was du zu Hause hast.</div>';
 }
-$('pantryBtn').addEventListener('click',()=>{$('panMsg').textContent='';$('panAdd').value='';drawPan();openSheet('panScrim')});
+$('pantryBtn').addEventListener('click',()=>{$('panMsg').textContent='';$('panAdd').value='';drawPan();openPage('panScrim')});
 $('panForm').addEventListener('submit',e=>{
  e.preventDefault();
  const rows=parseImport($('panAdd').value);if(!rows.length)return;
