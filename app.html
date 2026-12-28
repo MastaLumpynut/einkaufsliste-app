@@ -346,6 +346,15 @@ body.shop section.cat li.sw{background:#ffd43b}
 .toast{animation:ein .16s ease-out}
 .chk span,.tabs button{transition:background-color .15s,border-color .15s,color .15s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Wieder fällig */
+.due{margin-top:12px}
+.due h2{margin:0 0 6px;font-size:15px;line-height:22px;font-weight:700}
+.due ul{display:flex;gap:8px;overflow-x:auto;list-style:none;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.due li{flex:none;display:flex;align-items:center;border-radius:14px;background:light-dark(#e6f0ea,#21392c);color:var(--acc)}
+.due button{border:0;background:none;min-height:52px;padding:4px 0 4px 14px;text-align:start;line-height:1.25}
+.due b{display:block;font-weight:600;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.due small{font-size:14px;color:light-dark(#4b5a51,#a9bbb0)}
+.due .nix{width:44px;padding:0;text-align:center;font-size:20px;color:light-dark(#4b5a51,#a9bbb0)}
 /* nur in der installierten App: Abstand zu Statusleiste und Home-Balken */
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -371,6 +380,7 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
  <div class="note" id="note"></div>
  <div class="full" id="full" role="alert" hidden></div>
  <div class="route" id="route" hidden></div>
+ <section class="due" id="due" aria-labelledby="dueT" hidden></section>
  <div id="list"></div>
 </main>
 
@@ -805,6 +815,7 @@ function purgeTrash(){
  const old=Date.now()-TRASH_DAYS*864e5;
  for(const t of state.trash)if(t.at<old)dropItem(t.id);
  for(const l of state.delLists)if(l.at<old)dropList(l.id);
+ for(const [id,i] of Object.entries(state.allItems))if(i.list===KAUF&&heute()-(kaufTage(i).pop()||0)>240)dropItem(id); // lange nicht mehr gekauft
  const lim=isoDay(new Date(Date.now()-60*864e5)); // alte Wochenpläne aufräumen
  for(const e of planAll())if(e.day<lim)dropItem(e.id);
 }
@@ -911,7 +922,7 @@ function render(){
  $('foot').hidden=!all.length;
  $('clearDone').disabled=!doneAll;
 
- renderTrash();renderPantry(doneAll);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
+ renderTrash();renderPantry(doneAll);renderFull();renderPlan();renderRoute();renderDue();$('bakBtn').hidden=!state.v3;
  const rest=elseHtml(state.showDone?woanders:woanders.filter(i=>!i.done));
  if(!total&&all.length){
   setList(`<div class="empty"><b>Für ${esc(cur.name)} steht nichts auf der Liste</b>Die übrigen Artikel sind anderen Läden zugeordnet.</div>`+rest);
@@ -1208,6 +1219,53 @@ $('copyBtn').addEventListener('click',async()=>{
  ta.focus();ta.select();$('copyBtn').textContent='Markiert – jetzt kopieren';
 });
 
+/* ---------- Wieder fällig ----------
+   Je Artikelname ein Eintrag „kauf~<Name>“ (Listen-Feld „kauf~“) mit den letzten Kauftagen im Mengen-Feld:
+   Tage seit 1970, Basis 36, mit Punkten getrennt. Gemeinsam für alle Geräte; taucht in keiner Liste auf. */
+const KAUF='kauf~',kaufId=name=>(KAUF+norm(name)).slice(0,64);
+const heute=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const tagVon=ms=>{const d=new Date(ms);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const kaufTage=i=>String(i&&i.menge||'').split('.').map(x=>parseInt(x,36)).filter(n=>n>18000&&n<40000).sort((a,b)=>a-b);
+function kaufOps(it,an){
+ if(!state.v3)return [];
+ const id=kaufId(it.name),alt=state.allItems[id],t=heute(),vor=kaufTage(alt),neu=an?[...new Set([...vor,t])].slice(-8):vor.filter(x=>x!==t);
+ if(neu.join()===vor.join())return [];
+ if(!neu.length)return [{t:'delItem',id}];
+ const menge=neu.map(n=>n.toString(36)).join('.');
+ if(alt)return [{t:'patchItem',id,data:{menge,name:it.name,kat:it.kat}}];
+ if(usedCount()>=maxCount()*.8)return []; // Platz für echte Artikel lassen
+ return [{t:'putItem',id,restore:true,data:{name:it.name,menge,kat:it.kat,done:true,ts:Date.now(),list:KAUF}}];
+}
+function faellig(){
+ const t=heute(),m=new Map();
+ for(const i of Object.values(state.allItems))if(i.list===KAUF)m.set(norm(i.name),{name:i.name,tage:kaufTage(i)});
+ // Anfangswissen: Abgehaktes, das noch im Papierkorb liegt (nur Tage vor den gemerkten)
+ const grenze=new Map([...m].map(([k,x])=>[k,(x.tage[0]??Infinity)-2]));
+ for(const i of state.trash){if(!i.done||/^(vorrat|vorlage|plan|kauf)~/.test(i.from))continue;
+  const k=norm(i.name),d=tagVon(i.at);if(!m.has(k))m.set(k,{name:i.name,tage:[]});if(d<(grenze.get(k)??Infinity))m.get(k).tage.push(d)}
+ const offen=Object.values(state.allItems).filter(i=>!/^(papierkorb|vorrat|vorlage|plan|kauf)~/.test(i.list||'')).map(i=>i.name),pan=pantry().filter(x=>x.n>0&&x.n>=x.min),spaeter=LS.get('el.spaeter',{}),out=[];
+ for(const [k,x] of m){
+  const tage=[...new Set(x.tage)].sort((a,b)=>a-b).filter((d,i,a)=>!i||d-a[i-1]>1); // zwei Tage hintereinander = ein Einkauf
+  if(tage.length<3)continue;
+  const ab=tage.slice(1).map((d,i)=>d-tage[i]).sort((a,b)=>a-b),n=ab.length,takt=n%2?ab[(n-1)/2]:(ab[n/2-1]+ab[n/2])/2,letzter=tage[tage.length-1],her=t-letzter;
+  if(her<Math.max(2,Math.round(takt*.9))||her>takt*4||spaeter[k]>=letzter||histHidden(k)||!hier(x.name))continue;
+  if(offen.some(o=>sameName(o,x.name))||pan.some(q=>sameName(q.name,x.name)))continue;
+  out.push({name:x.name,k,her,takt,letzter,grad:her/takt});
+ }
+ return out.sort((a,b)=>b.grad-a.grad).slice(0,5);
+}
+let dueHtml='';
+function renderDue(){
+ const l=state.v3&&state.loaded&&!state.shop&&state.list==='standard'?faellig():[],box=$('due');
+ const h=l.length?`<h2 id="dueT">Wieder fällig?</h2><ul>${l.map(x=>`<li><button type="button" data-due="${esc(x.name)}" aria-label="${esc(x.name)} auf die Liste, zuletzt vor ${x.her} Tagen"><b>+ ${esc(x.name)}</b><small>vor ${x.her} Tagen</small></button><button type="button" class="nix" data-nodue="${esc(x.k)}" data-l="${x.letzter}" aria-label="${esc(x.name)} jetzt nicht vorschlagen">×</button></li>`).join('')}</ul>`:'';
+ box.hidden=!h;if(h!==dueHtml){dueHtml=h;box.innerHTML=h}
+}
+$('due').addEventListener('click',e=>{
+ const a=e.target.closest('[data-due]'),n=e.target.closest('[data-nodue]');
+ if(a)addText(a.dataset.due);
+ else if(n){const k=n.dataset.nodue,sp=LS.get('el.spaeter',{}),alt=sp[k];sp[k]=+n.dataset.l;LS.set('el.spaeter',sp);render();
+  toast('Wird bis zum nächsten Kauf nicht vorgeschlagen',async()=>{const q=LS.get('el.spaeter',{});if(alt===undefined)delete q[k];else q[k]=alt;LS.set('el.spaeter',q);render()})}
+});
 function toggleItem(id){
  const it=state.items[id];if(!it)return;const an=!it.done;
  noteTick(id,it,an);if(an)try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
@@ -1216,7 +1274,7 @@ function toggleItem(id){
  if(state.shop&&an&&k===stopK&&hier(it.name)&&!Object.entries(state.items).some(([x,i])=>x!==id&&!i.done&&hier(i.name)&&(CATNAME[i.kat]?i.kat:'sonst')===k)){
   clearTimeout(holdT);peek=true;holdT=setTimeout(()=>{holdT=0;if(stopK===k)peek=false;flip(render)},ruhig.matches?0:450);
  }
- flip(()=>patchItem(id,{done:an}));
+ const extra=kaufOps(it,an);flip(()=>sendAll([{t:'patchItem',id,data:{done:an}},...extra]));
 }
 /* Wischen (nur Finger/Stift): nach rechts abhaken, nach links löschen; die Knöpfe bleiben */
 {
