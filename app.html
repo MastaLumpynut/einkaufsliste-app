@@ -319,6 +319,17 @@ body.shop main :focus-visible{outline-color:var(--acc)}
 body.shop section.cat :focus-visible{outline-color:#1c1a00}
 body.shop .dock :focus-visible,body.shop .scrim :focus-visible{outline-color:var(--acc)}
 body.shop .qty output small{font-size:16px;color:inherit}
+/* Nur bei bestimmten Läden */
+.edit .wide>span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.nur{display:flex;flex-wrap:wrap;gap:8px}
+.edit .nur button{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:0 14px;font-size:15px;font-weight:500}
+.edit .nur button[aria-pressed=true]{background:var(--g);color:#fff;border-color:transparent}
+.else{margin-top:18px}
+.else ul{margin-top:6px}
+body.shop .else li.it{border-top:1px solid var(--line)}
+body.shop .else .chk span{border-color:var(--acc)}
+body.shop .else li.done .chk span{background:var(--g);border-color:var(--g)}
+body.shop .else li.done .nm,body.shop .else .notiz{color:var(--mute)}
 /* nur in der installierten App: Abstand zu Statusleiste und Home-Balken */
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -398,6 +409,7 @@ header{padding-top:calc(18px + env(safe-area-inset-top))}
    <label>Name<input id="edName" maxlength="200" enterkeyhint="done"></label>
    <label id="edMengeL">Menge<input id="edMenge" maxlength="40" placeholder="1" enterkeyhint="done"></label>
    <label id="edNotizL" class="wide">Notiz<input id="edNotiz" maxlength="300" placeholder="z. B. die laktosefreie" enterkeyhint="done"></label>
+   <div class="wide" id="nurBox" role="group" aria-labelledby="nurL"><span id="nurL">Wo kaufst du das?</span><div class="nur" id="nurPick"></div></div>
    <button class="btn pri">Speichern</button>
   </form>
   <p id="catSub">Kategorie antippen speichert sofort. Die App merkt sich die Wahl.</p>
@@ -786,6 +798,23 @@ const putList=l=>send({t:'putList',id:l.id,data:{name:l.name}});
 const dropList=id=>send({t:'delList',id});
 const learn=(name,kat)=>{const n=norm(name);if(state.learned[n]===kat)return;send({t:'learn',name:n,kat})};
 
+/* ---------- Nur bei bestimmten Läden ----------
+   Gemerkt wird je Artikelname bei den gelernten Zuordnungen: „__nur~<Laden>~<Name>“, „sonst“ = aufgehoben.
+   Ohne Zuordnung gilt ein Artikel für alle Läden. */
+const NUR='__nur~',nurKey=(store,name)=>NUR+store+'~'+norm(name).slice(0,120);
+const nurOn=(store,name)=>{const v=state.learned[nurKey(store,name)];return !!v&&v!=='sonst'};
+const nurOf=name=>{const l=state.stores.filter(s=>nurOn(s.id,name));return l.length<state.stores.length?l:[]};
+const hier=name=>{const l=nurOf(name);return !l.length||l.some(s=>s.id===currentStore().id)};
+const nurText=name=>{const l=nurOf(name).map(s=>s.name).sort((a,b)=>a.localeCompare(b,'de'));return l.length?'nur '+l.join(' und '):''};
+// Zuordnung setzen (ids leer = alle Läden); gibt die Rücknahme zurück, wenn sich etwas geändert hat
+function setNur(name,ids){
+ const ops=[],back=[];
+ for(const s of state.stores){const on=ids.includes(s.id)&&ids.length<state.stores.length,was=nurOn(s.id,name);if(on===was)continue;
+  const k=nurKey(s.id,name);ops.push({t:'learn',name:k,kat:on?'obst':'sonst'});back.push({t:'learn',name:k,kat:was?'obst':'sonst'})}
+ if(!ops.length)return null;
+ sendAll(ops);return ()=>sendAll(back);
+}
+
 /* ---------- Ziehen & Ablegen (Maus, Finger, Stift) ---------- */
 let dragging=false,pending=false;
 function sortable(box,itemSel,scroller,onDrop){
@@ -843,15 +872,21 @@ function render(){
  renderLists();renderFreq();
  document.body.classList.toggle('shop',!!state.shop);
  $('shopBtn').textContent=state.shop?'Fertig':'Einkaufen';
- const items=Object.entries(state.items).map(([id,d])=>({id,...d}));
+ const all=Object.entries(state.items).map(([id,d])=>({id,...d})),items=all.filter(i=>hier(i.name)),woanders=all.filter(i=>!hier(i.name));
+ const doneAll=all.filter(i=>i.done).length;
  const total=items.length,done=items.filter(i=>i.done).length;
  const left=total-done;document.body.classList.toggle('leer',!total);
- if(!state.shop||!left)$('prog').textContent=!total?'Noch nichts auf der Liste':left?`Noch ${left} Artikel${done?`, ${done} erledigt`:''}`:'Alles erledigt';
+ if(!state.shop||!left)$('prog').textContent=!total?(all.length?`Nichts für ${cur.name}`:'Noch nichts auf der Liste'):left?`Noch ${left} Artikel${done?`, ${done} erledigt`:''}`:'Alles erledigt';
  tint();
- $('foot').hidden=!total;
- $('clearDone').disabled=!done;
+ $('foot').hidden=!all.length;
+ $('clearDone').disabled=!doneAll;
 
- renderTrash();renderPantry(done);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
+ renderTrash();renderPantry(doneAll);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
+ const rest=elseHtml(state.showDone?woanders:woanders.filter(i=>!i.done));
+ if(!total&&all.length){
+  $('list').innerHTML=`<div class="empty"><b>Für ${esc(cur.name)} steht nichts auf der Liste</b>Die übrigen Artikel sind anderen Läden zugeordnet.</div>`+rest;
+  return;
+ }
  if(!total){
   $('list').innerHTML=state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe unten einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`;
   return;
@@ -861,19 +896,27 @@ function render(){
   const its=shown.filter(i=>(CATNAME[i.kat]?i.kat:'sonst')===k).sort((a,b)=>(a.done-b.done)||((a.ts||0)-(b.ts||0)));
   return {k,its,open:its.filter(i=>!i.done)};
  }).filter(x=>x.its.length);
- if(state.shop){renderWay(cur,secs,total,done);return}
+ if(state.shop){renderWay(cur,secs,total,done,rest);return}
  const html=secs.map(x=>`<section class="cat${x.open.length?'':' alldone'}" data-k="${x.k}"><h2>${esc(CATNAME[x.k])}</h2><ul>${x.its.map(rowHtml).join('')}</ul></section>`).join('');
  const bar=done?`<div class="donebar"><button type="button" class="ghost2" id="toggleDone">${state.showDone?`Erledigte ausblenden (${done})`:`Erledigte anzeigen (${done})`}</button></div>`:'';
- $('list').innerHTML=(html||`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`)+bar;
+ $('list').innerHTML=(html||`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`)+rest+bar;
 }
+// Artikel, die es nur in anderen Läden gibt: zugeklappter Hinweis, damit nichts vergessen wird
+let elseOpen=false;
+function elseHtml(l){
+ if(!l.length)return '';
+ const o=l.filter(i=>!i.done),n=o.length||l.length;
+ return `<div class="else"><button type="button" class="ghost2" id="toggleElse" aria-expanded="${elseOpen}">${n} ${o.length?'':n===1?'erledigter ':'erledigte '}Artikel nur für andere Läden${elseOpen?' ausblenden':''}</button>${elseOpen?`<ul>${l.sort((a,b)=>(a.done-b.done)||((a.ts||0)-(b.ts||0))).map(rowHtml).join('')}</ul>`:''}</div>`;
+}
+$('list').addEventListener('click',e=>{if(e.target.id!=='toggleElse')return;elseOpen=!elseOpen;render();$('toggleElse')?.focus({preventScroll:true})});
 function rowHtml(i){
- const q=splitQty(i.menge),min=q.n<=stepOf(q.u),k=CATNAME[i.kat]?i.kat:'sonst';
+ const q=splitQty(i.menge),min=q.n<=stepOf(q.u),k=CATNAME[i.kat]?i.kat:'sonst',info=[i.notiz,nurText(i.name)].filter(Boolean).join(' · ');
  return `
    <li class="it${i.done?' done':''}" data-id="${esc(i.id)}">
     <button class="chk" data-act="toggle" aria-label="${esc(i.name)} ${i.done?'wieder offen':'abhaken'}"><span></span></button>
     <div class="mid">
      <button class="nm" data-act="toggle">${esc(i.name)}</button>
-     ${i.notiz?`<span class="notiz">${esc(i.notiz)}</span>`:''}
+     ${info?`<span class="notiz">${esc(info)}</span>`:''}
      ${k==='sonst'?`<button class="chip ask" data-act="cat" aria-label="Kategorie für ${esc(i.name)} wählen">Kategorie wählen</button>`:''}
     </div>
     <div class="qty" role="group" aria-label="Menge ${esc(i.name)}">
@@ -885,7 +928,7 @@ function rowHtml(i){
 }
 // Einkaufsmodus: Abteilungen als Stationen, die aktuelle groß. Ist sie fertig, geht es zur nächsten offenen.
 let stopK=null,peek=false,lastStop=null;
-function renderWay(cur,secs,total,done){
+function renderWay(cur,secs,total,done,rest){
  const at=secs.find(x=>x.k===stopK);
  if(at&&at.open.length)peek=false;
  else if(!at||!peek){
@@ -898,7 +941,7 @@ function renderWay(cur,secs,total,done){
   :`<button type="button" class="stop${x.open.length?'':' ok'}" data-stop="${x.k}"><span class="no">${x.open.length?i+1:tick}</span><span class="tx">${esc(CATNAME[x.k])}${x.open.length?`<small>${esc(x.open.map(o=>o.name).join(', '))}</small>`:''}</span><span class="ct">${x.open.length?n(x):'erledigt'}</span></button>`).join('');
  const finish=done===total?`<div class="finish"><b>Alles im Korb!</b>Gut gemacht.<div class="row">${state.v3?'<button class="btn pri" type="button" data-fin="stock">Einkäufe in den Vorrat</button>':''}<button class="btn${state.v3?'':' pri'}" type="button" data-fin="clear">Erledigte entfernen</button><button class="btn" type="button" data-fin="end">Einkaufsmodus beenden</button></div></div>`:'';
  if(total>done){const i=secs.findIndex(x=>x.k===stopK);$('prog').textContent=`Abteilung ${i+1} von ${secs.length}, noch ${total-done} Artikel`}
- $('list').innerHTML=finish+`<div class="way">${way}</div>`;
+ $('list').innerHTML=finish+`<div class="way">${way}</div>`+rest;
  if(stopK!==lastStop){
   const first=lastStop===null;lastStop=stopK;
   if(!first)(stopK?$('list').querySelector('section.cat'):$('list').firstChild).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -922,7 +965,7 @@ function renderLists(){
  $('title').textContent=listName(state.list);
  const nav=$('lists');nav.hidden=!state.v3;if(!state.v3)return;
  const ids=['standard',...state.lists.filter(l=>l.id!=='standard'&&!isTpl(l.id)).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(l=>l.id)];
- const open=id=>Object.values(state.allItems).filter(i=>(i.list||'standard')===id&&!i.done).length;
+ const open=id=>Object.values(state.allItems).filter(i=>(i.list||'standard')===id&&!i.done&&hier(i.name)).length;
  const html=ids.map(id=>{const n=open(id);return `<button type="button" data-list="${esc(id)}" class="${id===state.list?'on':''}" aria-current="${id===state.list}">${esc(listName(id))}${n?`<b>${n}</b>`:''}</button>`}).join('')
   +`<button type="button" data-list-edit aria-label="Liste „${esc(listName(state.list))}“ umbenennen">✎</button><button type="button" data-list-new>+ Liste</button>`;
  if(nav.innerHTML!==html)nav.innerHTML=html;
@@ -1001,7 +1044,7 @@ function addText(raw){
    send({t:'learn',name:norm(orig),kat:'sonst'});
    if(state.items[id])patchItem(id,{name:orig,kat:'sonst'});
   });
-  msgs.push(kat==='sonst'?`${name} → bitte Kategorie wählen`:`${name} → ${CATNAME[kat]}`);
+  msgs.push(kat==='sonst'?`${name} → bitte Kategorie wählen`:`${name} → ${CATNAME[kat]}${hier(name)?'':` (${nurText(name)}, hier ausgeblendet)`}`);
  }
  $('hint').textContent=msgs.join(' · ');
 }
@@ -1110,16 +1153,18 @@ $('list').addEventListener('click',e=>{
 
 /* ---------- Als Text teilen ---------- */
 function listText(){
- const cur=currentStore(),its=Object.values(state.items).filter(i=>!i.done);
+ const cur=currentStore(),off=Object.values(state.items).filter(i=>!i.done),its=off.filter(i=>hier(i.name)),andere=off.filter(i=>!hier(i.name));
+ const zeile=i=>{const q=splitQty(i.menge);return '– '+(i.menge?fmtQty(q.n,q.u)+' ':'')+i.name+(i.notiz?` (${i.notiz})`:'')};
  const lines=[`🛒 ${listName(state.list)}`+(state.stores.length?` (${cur.name})`:''),''];
  for(const k of orderOf(cur)){
   const g=its.filter(i=>(CATNAME[i.kat]?i.kat:'sonst')===k).sort((a,b)=>(a.ts||0)-(b.ts||0));
   if(!g.length)continue;
   lines.push(CATNAME[k]+':');
-  for(const i of g){const q=splitQty(i.menge);lines.push('– '+(i.menge?fmtQty(q.n,q.u)+' ':'')+i.name+(i.notiz?` (${i.notiz})`:''))}
+  for(const i of g)lines.push(zeile(i));
   lines.push('');
  }
- if(!its.length)lines.push('(nichts offen)');
+ if(andere.length){lines.push('Nur in anderen Läden:');for(const i of andere)lines.push(zeile(i)+` – ${nurText(i.name)}`);lines.push('')}
+ if(!off.length)lines.push('(nichts offen)');
  return lines.join('\n').trim();
 }
 $('shareBtn').addEventListener('click',()=>{
@@ -1163,16 +1208,26 @@ $('clearDone').addEventListener('click',()=>{const ids=Object.keys(state.items).
 let armed=0;
 $('clearAll').addEventListener('click',()=>{
  const b=$('clearAll');
- if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich alles löschen?';setTimeout(()=>b.textContent='Liste leeren',4000);return}
+ if(Date.now()-armed>4000){armed=Date.now();const w=Object.values(state.items).filter(i=>!hier(i.name)).length;b.textContent=w?`Wirklich alles löschen, auch ${w} für andere Läden?`:'Wirklich alles löschen?';setTimeout(()=>b.textContent='Liste leeren',4000);return}
  armed=0;b.textContent='Liste leeren';
  const ids=Object.keys(state.items);openPage(null);removeMany(ids,`${ids.length} Artikel gelöscht`);
 });
 
 /* ---------- Kategorie wählen ---------- */
-let catFor=null;
+let catFor=null,nurSel=[];
+function drawNur(){
+ const l=state.stores.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
+ $('nurPick').innerHTML=`<button type="button" data-nur="" aria-pressed="${!nurSel.length}">Alle Läden</button>`+l.map(s=>`<button type="button" data-nur="${esc(s.id)}" aria-pressed="${nurSel.includes(s.id)}">${esc(s.name)}</button>`).join('');
+}
+$('nurPick').addEventListener('click',e=>{
+ const b=e.target.closest('[data-nur]');if(!b)return;const id=b.dataset.nur;
+ nurSel=!id?[]:nurSel.includes(id)?nurSel.filter(x=>x!==id):[...nurSel,id];
+ if(nurSel.length>=state.stores.length)nurSel=[];
+ drawNur();[...$('nurPick').children].find(x=>x.dataset.nur===id)?.focus();
+});
 function openCat(id){
  catFor=id;const it=state.allItems[id];if(!it)return;
- $('edName').value=it.name;$('edMenge').value=it.menge||'';$('edMengeL').hidden=isPan(it);$('edNotiz').value=it.notiz||'';$('edDel').hidden=isPan(it);$('edNotizL').hidden=isPan(it)||!(server.v>=4); // im Vorrat gibt es eigene Felder für die Menge
+ $('edName').value=it.name;nurSel=nurOf(it.name).map(s=>s.id);$('nurBox').hidden=isPan(it)||state.stores.length<2;drawNur();$('edMenge').value=it.menge||'';$('edMengeL').hidden=isPan(it);$('edNotiz').value=it.notiz||'';$('edDel').hidden=isPan(it);$('edNotizL').hidden=isPan(it)||!(server.v>=4); // im Vorrat gibt es eigene Felder für die Menge
  $('catPick').innerHTML=orderOf(currentStore()).map(k=>`<button type="button" data-k="${k}" class="${k===it.kat?'on':''}">${esc(CATNAME[k])}</button>`).join('');
  openSheet('catScrim');($('catPick').querySelector('.on')||$('catPick').querySelector('button')).focus({preventScroll:true}); // Tastatur nicht ungefragt öffnen
 }
@@ -1186,6 +1241,7 @@ function saveEdit(kat){
  if(kat){if(kat!==it.kat)d.kat=kat}
  else if(a!==b){const g=guessV(name);if(g!=='sonst'&&g!==it.kat)d.kat=g} // neuer Name, passende Abteilung
  if(Object.keys(d).length)patchItem(id,d);
+ if(!$('nurBox').hidden){const back=setNur(name,nurSel);if(back)toast(nurText(name)?`${name}: ${nurText(name)}${hier(name)?'':', hier ausgeblendet'}`:`${name}: für alle Läden`,async()=>back())}
  if(kat&&kat!=='sonst')learn(name,kat);
  // war der alte Name nur ein Tippfehler, ihn nicht weiter vorschlagen
  if(a!==b&&state.history[a]&&!guessExact(a)&&dist(a,b,2)<=2)send({t:'learn',name:'__weg:'+a,kat:'sonst'});
@@ -1355,6 +1411,7 @@ function restoreOps(b,ersetzen){
  for(const l of b.lists){const o=L.find(x=>x.id===l.id);if(!o||(ersetzen&&o.name!==l.name))ops.push({t:'putList',id:l.id,data:{name:l.name}})}
  for(const x of b.stores){const o=S.find(y=>y.id===x.id);if(!o||(ersetzen&&(o.name!==x.name||(o.order||[]).join()!==x.order.join())))ops.push({t:'putStore',id:x.id,data:{name:x.name,order:x.order}})}
  for(const [id,d] of b.items){const o=cur[id];if(!o||(ersetzen&&JSON.stringify(cleanItem(o))!==JSON.stringify(d)))ops.push({t:'putItem',id,data:d,restore:true})}
+{const alt=new Map(b.learned);if(ersetzen)for(const k of Object.keys(state.learned))if(k.startsWith(NUR)&&state.learned[k]!=='sonst'&&!alt.has(k))ops.push({t:'learn',name:k,kat:'sonst'})}
  for(const [k,v] of b.learned)if(!state.learned[k]||(ersetzen&&state.learned[k]!==v))ops.push({t:'learn',name:k,kat:v});
  return ops;
 }
