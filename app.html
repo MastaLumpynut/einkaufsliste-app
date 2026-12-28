@@ -330,6 +330,22 @@ body.shop .else li.it{border-top:1px solid var(--line)}
 body.shop .else .chk span{border-color:var(--acc)}
 body.shop .else li.done .chk span{background:var(--g);border-color:var(--g)}
 body.shop .else li.done .nm,body.shop .else .notiz{color:var(--mute)}
+/* Wischen und weiche Übergänge */
+#list li.it{touch-action:pan-y}
+#list ul{position:relative}
+li.sw{position:relative;z-index:1;background:var(--bg);user-select:none;-webkit-user-select:none}
+body.shop section.cat li.sw{background:#ffd43b}
+.swbg{position:absolute;left:0;right:0;display:flex;align-items:center;padding:0 14px;border-radius:10px;font-weight:600;background:var(--card);color:var(--mute)}
+.swbg.l{justify-content:flex-end}
+.swbg.r.ok{background:var(--g);color:#fff}
+.swbg.l.ok{background:#c4321d;color:#fff}
+@keyframes auf{from{transform:translateY(28px);opacity:0}}
+@keyframes ein{from{opacity:0}}
+.scrim{animation:ein .16s ease-out}
+.scrim:not(.page) .sheet{animation:auf .22s cubic-bezier(.2,.7,.3,1)}
+.toast{animation:ein .16s ease-out}
+.chk span,.tabs button{transition:background-color .15s,border-color .15s,color .15s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 /* nur in der installierten App: Abstand zu Statusleiste und Home-Balken */
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -859,6 +875,20 @@ function sortable(box,itemSel,scroller,onDrop){
 // Abteilung im aktuellen Laden verschieben (from/to = Positionen der sichtbaren Abteilungen)
 
 /* ---------- Darstellung ---------- */
+let listHtml=null;
+function setList(h){if(h===listHtml)return;listHtml=h;$('list').innerHTML=h}
+// Weiche Übergänge: Zeilen und Abteilungen gleiten von der alten an die neue Stelle
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+function flip(fn){
+ if(ruhig.matches||!Element.prototype.animate)return fn();
+ const pos=()=>{const m=new Map();for(const e of $('list').querySelectorAll('li.it,section.cat,.stop')){const par=e.matches('li')&&e.closest('section.cat');m.set(e.dataset.id||'k:'+(e.dataset.k||e.dataset.stop),[e,e.getBoundingClientRect().top-(par?par.getBoundingClientRect().top:0),e.tagName])}return m};
+ const alt=pos(),r=fn(),neu=pos();
+ for(const [k,[e,y,tag]] of neu){
+  const o=alt.get(k),dy=o?o[1]-y:0,anders=o&&o[2]!==tag;if((!dy||Math.abs(dy)<1||Math.abs(dy)>innerHeight)&&!anders&&o)continue;
+  e.animate([{transform:`translateY(${Math.abs(dy)>innerHeight?0:dy}px)`,opacity:o&&!anders?1:.3},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});
+ }
+ return r;
+}
 function render(){
  if(dragging){pending=true;return}
  // Laden-Auswahl
@@ -884,11 +914,11 @@ function render(){
  renderTrash();renderPantry(doneAll);renderFull();renderPlan();renderRoute();$('bakBtn').hidden=!state.v3;
  const rest=elseHtml(state.showDone?woanders:woanders.filter(i=>!i.done));
  if(!total&&all.length){
-  $('list').innerHTML=`<div class="empty"><b>Für ${esc(cur.name)} steht nichts auf der Liste</b>Die übrigen Artikel sind anderen Läden zugeordnet.</div>`+rest;
+  setList(`<div class="empty"><b>Für ${esc(cur.name)} steht nichts auf der Liste</b>Die übrigen Artikel sind anderen Läden zugeordnet.</div>`+rest);
   return;
  }
  if(!total){
-  $('list').innerHTML=state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe unten einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`;
+  setList(state.loaded?`<div class="empty"><b>Die Liste ist leer</b>Tippe unten einen Artikel ein. Er landet automatisch in der richtigen Abteilung.</div>`:`<div class="empty">Liste wird geladen …</div>`);
   return;
  }
  const shown=state.showDone||state.shop?items:items.filter(i=>!i.done);
@@ -899,7 +929,7 @@ function render(){
  if(state.shop){renderWay(cur,secs,total,done,rest);return}
  const html=secs.map(x=>`<section class="cat${x.open.length?'':' alldone'}" data-k="${x.k}"><h2>${esc(CATNAME[x.k])}</h2><ul>${x.its.map(rowHtml).join('')}</ul></section>`).join('');
  const bar=done?`<div class="donebar"><button type="button" class="ghost2" id="toggleDone">${state.showDone?`Erledigte ausblenden (${done})`:`Erledigte anzeigen (${done})`}</button></div>`:'';
- $('list').innerHTML=(html||`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`)+rest+bar;
+ setList((html||`<div class="empty"><b>Alles erledigt</b>${done} erledigte Artikel sind ausgeblendet.</div>`)+rest+bar);
 }
 // Artikel, die es nur in anderen Läden gibt: zugeklappter Hinweis, damit nichts vergessen wird
 let elseOpen=false;
@@ -927,7 +957,7 @@ function rowHtml(i){
    </li>`;
 }
 // Einkaufsmodus: Abteilungen als Stationen, die aktuelle groß. Ist sie fertig, geht es zur nächsten offenen.
-let stopK=null,peek=false,lastStop=null;
+let stopK=null,peek=false,lastStop=null,holdT=0;
 function renderWay(cur,secs,total,done,rest){
  const at=secs.find(x=>x.k===stopK);
  if(at&&at.open.length)peek=false;
@@ -939,15 +969,15 @@ function renderWay(cur,secs,total,done,rest){
  const way=secs.map((x,i)=>x.k===stopK
   ?`<section class="cat" data-k="${x.k}" aria-current="step"><h2><span class="no">${i+1}</span>${esc(CATNAME[x.k])}</h2><ul>${x.its.map(rowHtml).join('')}</ul></section>`
   :`<button type="button" class="stop${x.open.length?'':' ok'}" data-stop="${x.k}"><span class="no">${x.open.length?i+1:tick}</span><span class="tx">${esc(CATNAME[x.k])}${x.open.length?`<small>${esc(x.open.map(o=>o.name).join(', '))}</small>`:''}</span><span class="ct">${x.open.length?n(x):'erledigt'}</span></button>`).join('');
- const finish=done===total?`<div class="finish"><b>Alles im Korb!</b>Gut gemacht.<div class="row">${state.v3?'<button class="btn pri" type="button" data-fin="stock">Einkäufe in den Vorrat</button>':''}<button class="btn${state.v3?'':' pri'}" type="button" data-fin="clear">Erledigte entfernen</button><button class="btn" type="button" data-fin="end">Einkaufsmodus beenden</button></div></div>`:'';
+ const finish=done===total&&!holdT?`<div class="finish"><b>Alles im Korb!</b>Gut gemacht.<div class="row">${state.v3?'<button class="btn pri" type="button" data-fin="stock">Einkäufe in den Vorrat</button>':''}<button class="btn${state.v3?'':' pri'}" type="button" data-fin="clear">Erledigte entfernen</button><button class="btn" type="button" data-fin="end">Einkaufsmodus beenden</button></div></div>`:'';
  if(total>done){const i=secs.findIndex(x=>x.k===stopK);$('prog').textContent=`Abteilung ${i+1} von ${secs.length}, noch ${total-done} Artikel`}
- $('list').innerHTML=finish+`<div class="way">${way}</div>`+rest;
+ setList(finish+`<div class="way">${way}</div>`+rest);
  if(stopK!==lastStop){
   const first=lastStop===null;lastStop=stopK;
-  if(!first)(stopK?$('list').querySelector('section.cat'):$('list').firstChild).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(!first)(stopK?$('list').querySelector('section.cat'):$('list').firstChild).scrollIntoView({block:'nearest',behavior:ruhig.matches?'auto':'smooth'});
  }
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(!b)return;stopK=b.dataset.stop;peek=true;render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(!b)return;stopK=b.dataset.stop;peek=true;clearTimeout(holdT);holdT=0;flip(render)});
 // Farbe der Statusleiste der installierten App passend zum Kopf
 function tint(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.querySelector('header')).backgroundColor}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
@@ -1139,7 +1169,7 @@ let wake=null;
 async function keepAwake(on){
  try{if(on&&!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}else if(!on&&wake){await wake.release();wake=null}}catch(e){wake=null}
 }
-function setShop(on){state.shop=on;stopK=null;peek=false;lastStop=null;shopAdd(false);LS.set('el.shop',on);keepAwake(on);hideSugg();render();if(on)scrollTo({top:0})}
+function setShop(on){state.shop=on;clearTimeout(holdT);holdT=0;stopK=null;peek=false;lastStop=null;shopAdd(false);LS.set('el.shop',on);keepAwake(on);hideSugg();render();if(on)scrollTo({top:0});zurueck.melde('shop',on)}
 $('shopBtn').addEventListener('click',()=>setShop(!state.shop));
 function shopAdd(on){document.body.classList.toggle('shopadd',on);$('addBtn').setAttribute('aria-expanded',on);if(on)$('addInput').focus()}
 $('addBtn').addEventListener('click',()=>shopAdd(!document.body.classList.contains('shopadd')));
@@ -1178,12 +1208,57 @@ $('copyBtn').addEventListener('click',async()=>{
  ta.focus();ta.select();$('copyBtn').textContent='Markiert – jetzt kopieren';
 });
 
+function toggleItem(id){
+ const it=state.items[id];if(!it)return;const an=!it.done;
+ noteTick(id,it,an);if(an)try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ // Letzter Artikel der Abteilung: Haken kurz stehen lassen, dann zur nächsten Station
+ const k=CATNAME[it.kat]?it.kat:'sonst';
+ if(state.shop&&an&&k===stopK&&hier(it.name)&&!Object.entries(state.items).some(([x,i])=>x!==id&&!i.done&&hier(i.name)&&(CATNAME[i.kat]?i.kat:'sonst')===k)){
+  clearTimeout(holdT);peek=true;holdT=setTimeout(()=>{holdT=0;if(stopK===k)peek=false;flip(render)},ruhig.matches?0:450);
+ }
+ flip(()=>patchItem(id,{done:an}));
+}
+/* Wischen (nur Finger/Stift): nach rechts abhaken, nach links löschen; die Knöpfe bleiben */
+{
+ let sw=null,ende=0;
+ const weg=64,box=$('list');
+ const fertig=()=>{const x=sw;sw=null;if(!x)return;x.li.classList.remove('sw');x.bg?.remove();x.li.style.transform='';dragging=false;if(pending){pending=false;render()}};
+ box.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||!e.isPrimary||sw||dragging)return;
+  const li=e.target.closest('li.it');if(!li||e.clientX<24||e.clientX>innerWidth-24)return; // Bildschirmrand gehört der Zurück-Geste
+  sw={li,id:li.dataset.id,x:e.clientX,y:e.clientY,p:e.pointerId,dx:0,an:false};
+ });
+ addEventListener('pointermove',e=>{
+  if(!sw||e.pointerId!==sw.p)return;
+  const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.an){
+   if(!sw.li.isConnected||Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return}
+   if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.5)return;
+   sw.an=true;dragging=true;sw.li.classList.add('sw');
+   sw.bg=document.createElement('div');sw.bg.className='swbg';sw.bg.setAttribute('aria-hidden','true');Object.assign(sw.bg.style,{top:sw.li.offsetTop+'px',height:sw.li.offsetHeight+'px'});sw.li.parentElement.append(sw.bg);
+  }
+  sw.dx=state.shop?Math.max(0,dx):dx; // im Laden kein versehentliches Löschen
+  const r=sw.dx>=0,bereit=Math.abs(sw.dx)>=weg;
+  sw.bg.className='swbg '+(r?'r':'l')+(bereit?' ok':'');sw.bg.textContent=r?(sw.li.classList.contains('done')?'Wieder offen':'Abhaken'):'Löschen';
+  sw.li.style.transform=`translateX(${sw.dx}px)`;
+ });
+ addEventListener('pointerup',e=>{
+  if(!sw||e.pointerId!==sw.p)return;
+  const {an,dx,id}=sw;if(!an){sw=null;return}
+  ende=Date.now();fertig();
+  if(Math.abs(dx)<weg)return;
+  if(dx>0)toggleItem(id);else{const it=state.items[id];if(it)flip(()=>removeMany([id],`${it.name} gelöscht`))}
+ });
+ addEventListener('pointercancel',e=>{if(sw&&e.pointerId===sw.p)fertig()});
+ box.addEventListener('click',e=>{if(Date.now()-ende<350){e.stopPropagation();e.preventDefault()}},true); // der Klick nach dem Wischen zählt nicht
+}
+
 // Auf der Hauptseite ist die Reihenfolge fest; ändern nur im Laden-Editor („Laufweg“).
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.closest('li').dataset.id,it=state.items[id];if(!it)return;
  const a=b.dataset.act;
- if(a==='toggle'){noteTick(id,it,!it.done);patchItem(id,{done:!it.done})}
+ if(a==='toggle')toggleItem(id)
  else if(a==='del')removeMany([id],`${it.name} gelöscht`);
  else if(a==='cat')openCat(id);
  else if(a==='plus'||a==='minus'){
@@ -1248,12 +1323,34 @@ function saveEdit(kat){
  $('hint').textContent=kat?`Gemerkt: ${name} → ${CATNAME[kat]}`:d.name?`${it.name} heißt jetzt ${name}`:'';
  if(!$('panScrim').hidden)drawPan();
 }
-$('edDel').addEventListener('click',()=>{const it=state.items[catFor];closeSheet('catScrim');if(it)removeMany([catFor],`${it.name} gelöscht`)});
+$('edDel').addEventListener('click',()=>{const it=state.items[catFor];closeSheet('catScrim');if(it)flip(()=>removeMany([catFor],`${it.name} gelöscht`))});
 $('catForm').addEventListener('submit',e=>{e.preventDefault();saveEdit()});
 $('catPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&catFor)saveEdit(b.dataset.k)});
 
 /* ---------- Läden & Laufweg ---------- */
 let edit=null,lastFocus=null;
+/* Zurück-Taste (Android) und Zurück-Geste: schließt das oberste Fenster, dann den Einkaufsmodus, erst dann die App.
+   Für jede offene Ebene gibt es einen Eintrag im Verlauf. In der Google-Ansicht (Rahmen) bleibt alles wie bisher. */
+const zurueck=(()=>{
+ let offen=[],tiefe=(history.state&&history.state.ebene)||0,warten=false,t=0;
+ const an=!GAS;
+ const abgleich=()=>{
+  if(!an||warten)return;
+  if(offen.length>tiefe)while(tiefe<offen.length)history.pushState({ebene:++tiefe},'');
+  else if(offen.length<tiefe){warten=true;const d=offen.length-tiefe;tiefe=offen.length;history.go(d)}
+ };
+ const melde=(id,da)=>{const i=offen.indexOf(id);if(da&&i<0)offen.push(id);else if(!da&&i>=0)offen.splice(i,1);clearTimeout(t);t=setTimeout(abgleich,40)};
+ if(an)addEventListener('popstate',e=>{
+  if(warten){warten=false;abgleich();return}
+  const n=(e.state&&e.state.ebene)||0;
+  if(n>=tiefe){tiefe=n;abgleich();return} // „Vorwärts“: nichts öffnen
+  tiefe=n;
+  while(offen.length>n){const id=offen.pop();if(id==='shop')setShop(false);else closeSheet(id)}
+ });
+ for(const s of document.querySelectorAll('.scrim'))new MutationObserver(()=>melde(s.id,!s.hidden)).observe(s,{attributeFilter:['hidden']});
+ melde('',false);
+ return {melde};
+})();
 function openSheet(id){lastFocus=document.activeElement;$(id).hidden=false;const f=$(id).querySelector('input,button');f&&f.focus()}
 /* Untere Leiste: Vorrat, Woche und Mehr als Seiten, immer nur eine offen */
 const PAGES={panScrim:'pantryBtn',planScrim:'planBtn',moreScrim:'moreBtn'};
@@ -1750,7 +1847,7 @@ function seedStores(){
 
 /* ---------- Start ---------- */
 view();
-if(state.shop)keepAwake(true);
+if(state.shop){keepAwake(true);zurueck.melde('shop',true)}
 if(GAS||API){
  state.loaded=!!server.rev;render();
  call('getState','').then(r=>{state.loaded=true;online();setServer(r);view();if(!queue.length){seedStores();purgeTrash()}flush()}).catch(()=>{state.loaded=true;offline();render()});
